@@ -15,14 +15,13 @@ interface PremiumCardProps extends React.HTMLAttributes<HTMLDivElement> {
 export function PremiumCard({
   children,
   className,
-  withGlow = true, // Default to true for premium interactive feel
+  withGlow = true,
   ...props
 }: PremiumCardProps) {
   return (
     <div
       className={cn(
-        'relative group overflow-hidden rounded-[1.5rem] bg-[color-mix(in_srgb,var(--color-text-main)_2%,transparent)] border border-[color-mix(in_srgb,var(--color-text-main)_6%,transparent)] backdrop-blur-xl transition-all duration-500 hover:bg-[color-mix(in_srgb,var(--color-text-main)_4%,transparent)]',
-        withGlow ? 'hover:border-[var(--color-primary)] hover:shadow-[0_0_30px_rgba(168,85,247,0.3)]' : 'hover:border-[color-mix(in_srgb,var(--color-text-main)_15%,transparent)]',
+        'relative group overflow-hidden rounded-[1.5rem] bg-[#0a0a0a] border border-white/10 transition-all duration-300 hover:border-white/25 hover:-translate-y-1 shadow-lg hover:shadow-[0_10px_30px_rgba(0,0,0,0.8)]',
         className
       )}
       {...props}
@@ -33,3 +32,4 @@ export function PremiumCard({
     </div>
   );
 }
+

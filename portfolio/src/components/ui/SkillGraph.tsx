@@ -40,24 +40,24 @@ const SKILLS: SkillItem[] = [
 ];
 
 const CATEGORY_COLORS: Record<Category, string> = {
-  'Programming': 'rgba(168,85,247,',   // Primary Purple
-  'Web Dev': 'rgba(59,130,246,',       // Blue
-  'Tools': 'rgba(34,211,238,',         // Cyan
-  'Deployments': 'rgba(236,72,153,'    // Pink
+  'Programming': 'rgba(255,255,255,',
+  'Web Dev': 'rgba(200,200,200,',
+  'Tools': 'rgba(160,160,160,',
+  'Deployments': 'rgba(120,120,120,'
 };
 
 const CATEGORY_HOVER: Record<Category, string> = {
-  'Programming': 'rgba(192,132,252,',
-  'Web Dev': 'rgba(96,165,250,',
-  'Tools': 'rgba(103,232,249,',
-  'Deployments': 'rgba(244,114,182,'
+  'Programming': 'rgba(255,255,255,',
+  'Web Dev': 'rgba(220,220,220,',
+  'Tools': 'rgba(180,180,180,',
+  'Deployments': 'rgba(140,140,140,'
 };
 
 const CATEGORY_SOLID: Record<Category, string> = {
-  'Programming': '#A855F7',
-  'Web Dev': '#3B82F6',
-  'Tools': '#22D3EE',
-  'Deployments': '#EC4899'
+  'Programming': '#FFFFFF',
+  'Web Dev': '#D4D4D4',
+  'Tools': '#A3A3A3',
+  'Deployments': '#737373'
 };
 
 let textColorCache = '#FFFFFF';

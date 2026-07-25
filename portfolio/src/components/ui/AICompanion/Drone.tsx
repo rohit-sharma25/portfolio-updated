@@ -19,22 +19,19 @@ export function Drone({ onClick, isHovered, onMouseEnter, onMouseLeave }: DroneP
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 200, damping: 20 }}
     >
-      {/* Outer Glow / Halo */}
+      {/* Outer Glow / Halo — Soft Gray */}
       <motion.div
-        className="absolute inset-0 blur-2xl bg-purple-500/40 rounded-full"
+        className="absolute inset-0 blur-2xl bg-white/25 rounded-full"
         animate={{
           scale: isHovered ? 1.6 : [1, 1.3, 1],
-          opacity: isHovered ? 0.9 : [0.4, 0.7, 0.4],
+          opacity: isHovered ? 0.8 : [0.3, 0.6, 0.3],
         }}
         transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
       />
       
-      {/* Organic Floating Blob */}
+      {/* Dark UI Blob with Pure White Core */}
       <motion.div
-        className="w-14 h-14 md:w-16 md:h-16 flex items-center justify-center relative overflow-hidden backdrop-blur-xl border border-white/30 shadow-[0_0_30px_rgba(168,85,247,0.5),inset_0_0_20px_rgba(255,255,255,0.4)]"
-        style={{
-          background: 'linear-gradient(135deg, rgba(168,85,247,0.85), rgba(59,130,246,0.75))',
-        }}
+        className="w-14 h-14 md:w-16 md:h-16 flex items-center justify-center relative overflow-hidden backdrop-blur-xl border border-white/40 shadow-[0_0_30px_rgba(255,255,255,0.35),inset_0_0_20px_rgba(255,255,255,0.3)] bg-[#0d0d0d]"
         animate={{
           scale: isHovered ? 1.15 : 1,
           borderRadius: [
@@ -50,18 +47,18 @@ export function Drone({ onClick, isHovered, onMouseEnter, onMouseLeave }: DroneP
           scale: { type: "spring", stiffness: 300, damping: 15 }
         }}
       >
-        {/* Inner core / eye that counters rotation to stay upright */}
+        {/* White Core Icon */}
         <motion.div 
           className="relative z-10 flex items-center justify-center"
           animate={{ rotate: isHovered ? -180 : -360 }}
           transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
         >
-           <Sparkles className="w-6 h-6 text-white drop-shadow-[0_0_10px_rgba(255,255,255,1)]" />
+           <Sparkles className="w-6 h-6 text-white drop-shadow-[0_0_12px_rgba(255,255,255,1)]" />
         </motion.div>
         
         {/* Shimmer effect inside blob */}
         <motion.div
-          className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/40 to-transparent w-[200%] h-[200%]"
+          className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/30 to-transparent w-[200%] h-[200%]"
           animate={{
             x: ['-100%', '50%'],
             y: ['-100%', '50%']

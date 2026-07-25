@@ -2,25 +2,23 @@
 
 @theme {
   --color-background: #050505;
-  --color-secondary: #0B0B0F;
-  --color-primary: #A855F7;
-  --color-secondary-purple: #7C3AED;
-  --color-accent: #C084FC;
+  --color-secondary: #0D0D0D;
+  --color-primary: #FFFFFF;
+  --color-accent: #FFFFFF;
   --color-text-main: #FFFFFF;
-  --color-text-muted: #B5B5B5;
+  --color-text-muted: #888888;
 
   --font-sans: "Inter", sans-serif;
   --font-heading: "Clash Display", sans-serif;
 }
 
 [data-theme='light'] {
-  --color-background: #F8F6FF;
-  --color-secondary: #F3E8FF;
-  --color-primary: #7C3AED;
-  --color-secondary-purple: #7C3AED;
-  --color-accent: #C084FC;
-  --color-text-main: #0F172A;
-  --color-text-muted: #6B7280;
+  --color-background: #050505;
+  --color-secondary: #0D0D0D;
+  --color-primary: #FFFFFF;
+  --color-accent: #FFFFFF;
+  --color-text-main: #FFFFFF;
+  --color-text-muted: #888888;
 }
 
 @layer base {
@@ -60,10 +58,8 @@
 
 @layer utilities {
   .glass-card {
-    background: color-mix(in srgb, var(--color-text-main) 4%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-text-main) 8%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: #0a0a0a;
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 1.5rem;
   }
 
@@ -79,7 +75,7 @@
   /* Custom thin scrollbar for chat and other scrollable areas */
   .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: rgba(168, 85, 247, 0.3) transparent;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
   }
   .custom-scrollbar::-webkit-scrollbar {
     width: 6px;
@@ -88,11 +84,12 @@
     background: transparent;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(168, 85, 247, 0.3);
+    background: rgba(255, 255, 255, 0.2);
     border-radius: 3px;
     transition: background 0.2s ease;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(168, 85, 247, 0.5);
+    background: rgba(255, 255, 255, 0.4);
   }
 }
+

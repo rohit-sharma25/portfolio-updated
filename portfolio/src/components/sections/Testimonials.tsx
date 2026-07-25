@@ -170,8 +170,8 @@ function FeaturedTestimonial({ t }: { t: Testimonial }) {
                 className="w-12 h-12 rounded-full flex items-center justify-center text-sm font-semibold font-heading shrink-0"
                 style={{
                   background:
-                    'linear-gradient(135deg, var(--color-primary), var(--color-secondary-purple))',
-                  color: '#fff',
+                    'linear-gradient(135deg, #ffffff, #666666)',
+                  color: '#000',
                 }}
               >
                 {t.initials}
@@ -237,8 +237,8 @@ function TestimonialCard({ t, index }: { t: Testimonial; index: number }) {
               className="w-10 h-10 rounded-full flex items-center justify-center text-xs font-semibold font-heading shrink-0"
               style={{
                 background:
-                  'linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 60%, transparent), color-mix(in srgb, var(--color-secondary-purple) 40%, transparent))',
-                color: '#fff',
+                  'linear-gradient(135deg, #ffffff, #666666)',
+                color: '#000',
               }}
             >
               {t.initials}

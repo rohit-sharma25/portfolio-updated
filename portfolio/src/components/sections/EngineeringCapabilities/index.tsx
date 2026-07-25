@@ -30,7 +30,7 @@ export function EngineeringCapabilities() {
             <button
               onClick={() => setActiveView('dashboard')}
               className={`relative z-10 flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                activeView === 'dashboard' ? 'text-white' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-main)]'
+                activeView === 'dashboard' ? 'text-black font-semibold' : 'text-white/60 hover:text-white'
               }`}
             >
               <Layers className="w-4 h-4" />
@@ -39,7 +39,7 @@ export function EngineeringCapabilities() {
             <button
               onClick={() => setActiveView('skills')}
               className={`relative z-10 flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                activeView === 'skills' ? 'text-white' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-main)]'
+                activeView === 'skills' ? 'text-black font-semibold' : 'text-white/60 hover:text-white'
               }`}
             >
               <Terminal className="w-4 h-4" />
@@ -48,7 +48,7 @@ export function EngineeringCapabilities() {
             
             {/* Animated Pill Background */}
             <div 
-              className={`absolute top-1.5 bottom-1.5 rounded-xl bg-gradient-to-r from-[var(--color-primary)] to-purple-600 shadow-[0_0_15px_rgba(168,85,247,0.3)] transition-all duration-300 ease-out z-0`}
+              className={`absolute top-1.5 bottom-1.5 rounded-xl bg-white shadow-[0_4px_20px_rgba(255,255,255,0.2)] transition-all duration-300 ease-out z-0`}
               style={{
                 left: activeView === 'dashboard' ? '6px' : 'calc(50% + 3px)',
                 width: 'calc(50% - 9px)'

@@ -150,15 +150,16 @@ export function Timeline() {
           ))}
         </motion.div>
 
-        <div className="relative mt-8 pl-8 md:pl-0">
-          <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-px bg-[color-mix(in_srgb,var(--color-text-main)_5%,transparent)] -translate-x-1/2">
+        <div className="relative mt-12 pl-8 md:pl-0">
+          {/* Minimal White Progress Line */}
+          <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-px bg-white/10 -translate-x-1/2">
             <motion.div 
-              className="absolute top-0 w-full bg-gradient-to-b from-[var(--color-primary)] to-[var(--color-accent)] shadow-[0_0_25px_rgba(168,85,247,1)]"
-              style={{ height: lineHeight, filter: 'drop-shadow(0 0 10px rgba(168,85,247,0.8))' }}
+              className="absolute top-0 w-full bg-white/60 shadow-[0_0_12px_rgba(255,255,255,0.4)]"
+              style={{ height: lineHeight }}
             />
           </div>
 
-          <div className="space-y-8 md:space-y-12">
+          <div className="space-y-12 md:space-y-16">
             {experiences.map((exp, i) => {
               const isEven = i % 2 === 0;
               
@@ -168,8 +169,8 @@ export function Timeline() {
                     initial={{ scale: 0 }}
                     whileInView={{ scale: 1 }}
                     viewport={{ once: true, margin: "-100px" }}
-                    transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.2 }}
-                    className="absolute left-0 md:left-1/2 w-10 h-10 rounded-full bg-[var(--color-secondary)] border-2 border-[var(--color-primary)] -translate-x-[20px] md:-translate-x-1/2 z-10 shadow-[0_0_15px_rgba(168,85,247,0.5)] flex items-center justify-center text-[var(--color-primary)]"
+                    transition={{ type: "spring", stiffness: 300, damping: 22, delay: 0.15 }}
+                    className="absolute left-0 md:left-1/2 w-10 h-10 rounded-full bg-[#050505] border border-white/40 -translate-x-[20px] md:-translate-x-1/2 z-10 shadow-lg flex items-center justify-center text-white"
                   >
                     {exp.icon}
                   </motion.div>
@@ -182,43 +183,28 @@ export function Timeline() {
                       transition={{ duration: 0.6 }}
                       className="h-full"
                     >
-                      {/* ── Cinematic Dark Glass Card ── */}
+                      {/* Minimal Dark Card */}
                       <PremiumCard
-                        className="text-left transition-all duration-500 group cursor-pointer !p-0 overflow-hidden"
+                        className="text-left transition-all duration-300 group cursor-pointer !p-0 overflow-hidden bg-[#0a0a0a] border-white/10 hover:border-white/25 shadow-xl"
                         onClick={() => openModal(exp)}
                       >
-                        {/* Thin accent bar at top */}
-                        <div
-                          className="h-[2px] w-full"
-                          style={{ background: 'linear-gradient(90deg, var(--color-primary), transparent)' }}
-                        />
+                        {/* Thin accent line at top */}
+                        <div className="h-[2px] w-full bg-white/20" />
 
-                        <div className="flex items-stretch p-5 md:p-6">
+                        <div className="flex items-stretch p-6 md:p-7">
                           {/* Content body */}
                           <div className="flex-1 min-w-0">
                             {/* Badges row */}
-                            <div className="flex flex-wrap items-center gap-1.5 mb-3">
+                            <div className="flex flex-wrap items-center gap-2 mb-3">
                               {(exp as any).achievement && (
-                                <span
-                                  className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide"
-                                  style={{
-                                    background: 'color-mix(in srgb, var(--color-primary) 10%, transparent)',
-                                    color: 'var(--color-primary)',
-                                    border: '1px solid color-mix(in srgb, var(--color-primary) 20%, transparent)',
-                                  }}
-                                >
+                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono tracking-wider uppercase bg-white/10 text-white border border-white/20">
                                   {(exp as any).achievement}
                                 </span>
                               )}
                               {exp.badges.map((badge, idx) => (
                                 <span
                                   key={idx}
-                                  className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide"
-                                  style={{
-                                    background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)',
-                                    color: 'var(--color-primary)',
-                                    border: '1px solid color-mix(in srgb, var(--color-primary) 15%, transparent)',
-                                  }}
+                                  className="px-2.5 py-0.5 rounded-full text-[10px] font-mono tracking-wider uppercase bg-white/5 text-white/70 border border-white/10"
                                 >
                                   {badge}
                                 </span>
@@ -226,31 +212,28 @@ export function Timeline() {
                             </div>
 
                             {/* Company / Project title */}
-                            <h3 className="text-lg font-bold font-heading text-[var(--color-text-main)] leading-tight mb-0.5 group-hover:text-[var(--color-primary)] transition-colors truncate">
+                            <h3 className="text-xl font-medium font-heading text-white leading-tight mb-1 group-hover:text-white/90 transition-colors truncate">
                               {(exp as any).project ? (exp as any).project : exp.company}
                             </h3>
                             {(exp as any).project && (
-                              <p className="text-[11px] font-mono mb-1" style={{ color: 'color-mix(in srgb, var(--color-text-main) 30%, transparent)' }}>
+                              <p className="text-xs font-mono text-white/40 mb-2">
                                 @ {exp.company}
                               </p>
                             )}
 
                             {/* Role + Duration */}
-                            <p className="text-xs mb-4" style={{ color: 'color-mix(in srgb, var(--color-text-main) 50%, transparent)' }}>
-                              <span className="font-semibold" style={{ color: 'var(--color-primary)', opacity: 0.85 }}>
+                            <p className="text-xs text-white/60 mb-5">
+                              <span className="font-semibold text-white/90">
                                 {exp.role}
                               </span>
-                              <span className="mx-1.5 opacity-20">·</span>
+                              <span className="mx-2 text-white/20">·</span>
                               {exp.duration}
                             </p>
 
                             {/* CTA */}
-                            <div
-                              className="flex items-center gap-1.5 text-xs font-semibold transition-opacity opacity-50 group-hover:opacity-100"
-                              style={{ color: 'var(--color-primary)' }}
-                            >
+                            <div className="flex items-center gap-1.5 text-xs font-medium text-white/70 group-hover:text-white transition-colors">
                               <span>View full story</span>
-                              <ChevronDown className="w-3 h-3 -rotate-90 group-hover:translate-x-1 transition-transform duration-200" />
+                              <ChevronDown className="w-3.5 h-3.5 -rotate-90 group-hover:translate-x-1 transition-transform duration-200" />
                             </div>
                           </div>
                         </div>

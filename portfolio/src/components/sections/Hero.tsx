@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, Moon, Sun } from 'lucide-react';
+import { ArrowRight, Mail } from 'lucide-react';
 import { MagneticButton } from '../ui/MagneticButton';
-import { HeroIdCard } from './HeroIdCard';
 
-// Particle system
-function Particles() {
+interface HeroProps {
+  theme: 'dark' | 'light';
+  toggleTheme: () => void;
+}
+
+// Subtle film grain canvas — editorial texture
+function FilmGrain() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -15,72 +19,56 @@ function Particles() {
     if (!ctx) return;
 
     let animId: number;
-    const particles: Array<{ x: number; y: number; vx: number; vy: number; size: number; alpha: number }> = [];
+    const SIZE = 300;
+    canvas.width = SIZE;
+    canvas.height = SIZE;
 
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+    let frame = 0;
+    const loop = () => {
+      frame++;
+      if (frame % 4 === 0) {
+        const imgData = ctx.createImageData(SIZE, SIZE);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const v = Math.random() * 255;
+          d[i] = v; d[i + 1] = v; d[i + 2] = v;
+          d[i + 3] = 15; // very faint
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+      animId = requestAnimationFrame(loop);
     };
-    resize();
-    window.addEventListener('resize', resize);
-
-    for (let i = 0; i < 40; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        vx: (Math.random() - 0.5) * 0.2,
-        vy: (Math.random() - 0.5) * 0.2,
-        size: Math.random() * 1.5 + 0.5,
-        alpha: Math.random() * 0.3 + 0.05,
-      });
-    }
-
-    const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach(p => {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(168, 85, 247, ${p.alpha})`;
-        ctx.fill();
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0) p.x = canvas.width;
-        if (p.x > canvas.width) p.x = 0;
-        if (p.y < 0) p.y = canvas.height;
-        if (p.y > canvas.height) p.y = 0;
-      });
-      animId = requestAnimationFrame(draw);
-    };
-    draw();
-
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener('resize', resize);
-    };
+    loop();
+    return () => cancelAnimationFrame(animId);
   }, []);
 
-  return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-30" />;
-}
-
-interface HeroProps {
-  theme: 'dark' | 'light';
-  toggleTheme: () => void;
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="absolute inset-0 w-full h-full pointer-events-none z-[1] mix-blend-overlay"
+      style={{ opacity: 0.35, imageRendering: 'pixelated' }}
+    />
+  );
 }
 
 export function Hero({ theme, toggleTheme }: HeroProps) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const { scrollY } = useScroll();
-  const heroY = useTransform(scrollY, [0, 900], [0, 280]);
-  const heroOpacity = useTransform(scrollY, [0, 600], [1, 0]);
 
-  const [glowPos, setGlowPos] = useState({ x: 50, y: 50 });
+  // Slow, luxurious parallax on scroll
+  const containerOpacity = useTransform(scrollY, [0, 500], [1, 0]);
+  const containerY = useTransform(scrollY, [0, 700], [0, 80]);
+  const portraitY = useTransform(scrollY, [0, 700], [0, 40]);
 
+  // Soft cursor spotlight
+  const [cursor, setCursor] = useState({ x: 50, y: 50 });
   const onMouseMove = useCallback((e: MouseEvent) => {
-    const { clientX, clientY } = e;
-    const { innerWidth, innerHeight } = window;
-    setGlowPos({ x: (clientX / innerWidth) * 100, y: (clientY / innerHeight) * 100 });
+    setCursor({
+      x: (e.clientX / window.innerWidth) * 100,
+      y: (e.clientY / window.innerHeight) * 100,
+    });
   }, []);
-
   useEffect(() => {
     window.addEventListener('mousemove', onMouseMove);
     return () => window.removeEventListener('mousemove', onMouseMove);
@@ -90,164 +78,257 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
     <section
       ref={sectionRef}
       id="home"
-      className="relative min-h-screen flex items-center overflow-hidden bg-[var(--color-background)]"
+      className="relative w-full min-h-screen bg-[#050505] text-white overflow-hidden flex flex-col"
+      style={{ fontFamily: "'Clash Display', 'Inter', sans-serif" }}
     >
-      {/* Particle Layer */}
-      <Particles />
+      {/* ── Subtle film grain texture ── */}
+      <FilmGrain />
 
-      {/* Animated Grid */}
-      <div className="absolute inset-0 z-0 pointer-events-none opacity-[0.025]"
-        style={{
-          backgroundImage: 'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
-          backgroundSize: '40px 40px',
-          maskImage: 'radial-gradient(ellipse 70% 70% at 50% 50%, black 40%, transparent 100%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 70% 70% at 50% 50%, black 40%, transparent 100%)',
-        }}
-      />
-
-      {/* Cursor-responsive Glow */}
+      {/* ── Radial vignette — darkens edges ── */}
       <div
-        className="absolute inset-0 z-0 pointer-events-none transition-all duration-500"
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none z-[2]"
         style={{
-          background: `radial-gradient(800px circle at ${glowPos.x}% ${glowPos.y}%, rgba(168,85,247,0.06), transparent 50%)`
+          background:
+            'radial-gradient(ellipse 80% 80% at 50% 50%, transparent 30%, rgba(5,5,5,0.55) 65%, rgba(5,5,5,0.95) 100%)',
         }}
       />
 
-      {/* Main layout */}
-      <motion.div
-        style={{ y: heroY, opacity: heroOpacity }}
-        className="container relative z-10 max-w-7xl mx-auto px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-12 lg:gap-20 items-center min-h-screen py-24"
+      {/* ── Soft cursor spotlight ── */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none z-[2]"
+        style={{
+          background: `radial-gradient(700px circle at ${cursor.x}% ${cursor.y}%, rgba(255,255,255,0.035), transparent 55%)`,
+          transition: 'background 0.6s ease-out',
+        }}
+      />
+
+      {/* ══════════════════════════════════════════════
+          NAVBAR
+      ══════════════════════════════════════════════ */}
+      <motion.nav
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-40 w-full flex items-center justify-between px-6 md:px-10 lg:px-14 pt-7 pb-4"
       >
-        {/* ─── CARD (first on mobile via order-1) ─── */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="relative flex items-center justify-center lg:-translate-x-32 xl:-translate-x-48 order-1 lg:order-2"
-          style={{ minWidth: 280, minHeight: 420 }}
+        {/* Logo */}
+        <a
+          href="#home"
+          className="text-sm md:text-base font-bold tracking-[0.22em] uppercase text-white hover:opacity-70 transition-opacity duration-300"
+          style={{ fontFamily: "'Clash Display', sans-serif" }}
         >
-          <HeroIdCard containerRef={sectionRef} />
-        </motion.div>
+          ROHIT SHARMA
+        </a>
 
-        {/* ─── TEXT (second on mobile via order-2) ─── */}
-        <div className="flex flex-col items-start space-y-8 lg:max-w-[580px] order-2 lg:order-1">
-          {/* Role badge */}
+        {/* Nav links — centered */}
+        <div className="hidden md:flex items-center gap-8 lg:gap-12 text-[11px] lg:text-xs uppercase tracking-[0.18em] font-medium text-white/50">
+          {[
+            { label: 'Home', href: '#home' },
+            { label: 'About', href: '#about' },
+            { label: 'Work', href: '#product' },
+            { label: 'Contact', href: '#contact' },
+          ].map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              className="relative group py-1 hover:text-white transition-colors duration-300"
+            >
+              {item.label}
+              <span className="absolute bottom-0 left-0 h-[1px] w-0 bg-white transition-all duration-300 group-hover:w-full" />
+            </a>
+          ))}
+        </div>
+
+        {/* Theme toggle */}
+        <button
+          onClick={toggleTheme}
+          aria-label="Toggle theme"
+          className="relative w-[52px] h-[28px] rounded-full border border-white/20 bg-[#111] flex items-center px-[4px] cursor-pointer hover:border-white/40 transition-colors duration-300"
+        >
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="flex items-center gap-3 px-4 py-2 rounded-full border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] bg-[color-mix(in_srgb,var(--color-text-main)_3%,transparent)] backdrop-blur-md"
-          >
-            <div className="w-2 h-2 rounded-full bg-[var(--color-primary)]" style={{ boxShadow: '0 0 8px color-mix(in srgb, var(--color-primary) 80%, transparent)' }} />
-            <span className="text-sm font-medium text-[color-mix(in_srgb,var(--color-text-main)_60%,transparent)] tracking-[0.06em]">
-              AI Engineer&nbsp;&nbsp;•&nbsp;&nbsp;Full Stack Architect
-            </span>
-          </motion.div>
+            className="w-[20px] h-[20px] rounded-full bg-white shadow"
+            animate={{ x: theme === 'light' ? 22 : 0 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 32 }}
+          />
+        </button>
+      </motion.nav>
 
-          {/* Name */}
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="text-[clamp(3rem,8vw,5.5rem)] font-semibold font-heading tracking-tight leading-[1.0] text-[var(--color-text-main)]"
-          >
-            ROHIT<br />SHARMA
-          </motion.h1>
+      {/* ══════════════════════════════════════════════
+          HERO STAGE  — the key editorial composition
+          
+          Layer stack (bottom → top):
+          z-0  Giant ROHIT + SHARMA text
+          z-10 Portrait image (overlaps text)
+          z-20 Left copy  (below portrait)
+          z-20 Right copy (below portrait)
+      ══════════════════════════════════════════════ */}
+      <motion.div
+        style={{ y: containerY, opacity: containerOpacity }}
+        className="relative z-10 flex-1 flex flex-col"
+      >
+        {/* The stage: full width, relative, holds all layers */}
+        <div className="relative w-full flex-1 flex flex-col justify-between">
 
-          {/* Tagline */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="text-lg md:text-xl text-[color-mix(in_srgb,var(--color-text-main)_50%,transparent)] max-w-md leading-[1.7] font-body"
-          >
-            <span className="text-[color-mix(in_srgb,var(--color-text-main)_90%,transparent)] font-medium">
-              Building Intelligent Digital Products That Solve Real-World Problems.
-            </span>
-            <br />
-            <span className="text-[color-mix(in_srgb,var(--color-text-main)_50%,transparent)]">
-              AI-powered systems, modern web applications, and scalable products.
-            </span>
-          </motion.p>
+          {/* ── TYPOGRAPHY + PORTRAIT STAGE ── */}
+          <div className="relative w-full" style={{ minHeight: 'clamp(480px, 75vh, 820px)' }}>
 
-          {/* Personal human detail */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 0.24 }}
-            className="text-sm text-[color-mix(in_srgb,var(--color-text-main)_30%,transparent)] font-mono tracking-wide"
-          >
-            I turn ideas into products — not just code.
-          </motion.p>
+            {/* ── Layer 0: Giant name typography ── */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
+              aria-hidden="true"
+              className="absolute inset-x-0 flex items-center justify-between gap-4 px-2 md:px-4 lg:px-6 z-0 pointer-events-none select-none"
+              style={{ top: '48%', transform: 'translateY(-50%)' }}
+            >
+              {/* ROHIT — left */}
+              <span
+                className="font-black uppercase leading-none text-white shrink-0"
+                style={{
+                  fontSize: 'clamp(3.5rem, 11vw, 10.5rem)',
+                  letterSpacing: '-0.03em',
+                  fontFamily: "'Clash Display', sans-serif",
+                  lineHeight: 1,
+                }}
+              >
+                ROHIT
+              </span>
 
-          {/* CTAs */}
+              {/* SHARMA — right */}
+              <span
+                className="font-black uppercase leading-none text-white shrink-0"
+                style={{
+                  fontSize: 'clamp(3.5rem, 11vw, 10.5rem)',
+                  letterSpacing: '-0.03em',
+                  fontFamily: "'Clash Display', sans-serif",
+                  lineHeight: 1,
+                }}
+              >
+                SHARMA
+              </span>
+            </motion.div>
+
+            {/* ── Layer 10: Cinematic portrait — center, overlaps text ── */}
+            <motion.div
+              style={{ y: portraitY }}
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute inset-x-0 top-0 bottom-0 flex items-end justify-center z-10 pointer-events-none"
+            >
+              <h1 className="sr-only">Rohit Sharma — AI Engineer & Full Stack Architect</h1>
+              <img
+                src="/rohit_nobg.png"
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = '/rohit.png';
+                }}
+                alt="Rohit Sharma"
+                loading="eager"
+                decoding="async"
+                className="object-contain object-bottom"
+                style={{
+                  height: 'clamp(520px, 86vh, 900px)',
+                  width: 'auto',
+                  maxWidth: '68vw',
+                  filter: 'grayscale(100%) contrast(1.2) brightness(1.05)',
+                  marginBottom: '-2px',
+                }}
+              />
+            </motion.div>
+
+            {/* ── Layer 20: Left editorial copy (below ROHIT) ── */}
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 1.2, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute bottom-6 left-4 md:left-8 lg:left-10 z-20 max-w-[230px] md:max-w-[280px] pointer-events-none"
+            >
+              <p className="text-[13px] md:text-sm text-white font-medium leading-snug mb-1">
+                Building intelligent digital products
+              </p>
+              <p className="text-[13px] md:text-sm text-white font-medium leading-snug">
+                that solve real-world problems.
+              </p>
+            </motion.div>
+
+            {/* ── Layer 20: Right editorial copy (below SHARMA) ── */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 1.2, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute bottom-6 right-4 md:right-8 lg:right-10 z-20 text-right max-w-[200px] md:max-w-[240px] pointer-events-none hidden sm:block"
+            >
+              <p className="text-[11px] md:text-xs text-white/50 font-mono leading-relaxed tracking-wide">
+                I turn ideas into products —<br />
+                not just code.
+              </p>
+            </motion.div>
+
+          </div>
+
+          {/* ══════════════════════════════════════════════
+              BOTTOM BAR — social icons left, CTA right
+          ══════════════════════════════════════════════ */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-wrap items-center gap-4"
+            transition={{ duration: 1.0, delay: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-30 flex items-center justify-between px-4 md:px-8 lg:px-10 pb-8 md:pb-10 pt-4"
           >
+            {/* Social icons */}
+            <div className="flex items-center gap-3">
+              {/* GitHub */}
+              <a
+                href="https://github.com/rohit-sharma25"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                className="w-10 h-10 rounded-full flex items-center justify-center text-white/70 hover:text-white transition-all duration-300"
+                style={{ border: '1px solid rgba(255,255,255,0.35)', background: 'rgba(255,255,255,0.04)' }}
+              >
+                <svg className="w-[16px] h-[16px] fill-current" viewBox="0 0 24 24">
+                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+                </svg>
+              </a>
+
+              {/* LinkedIn */}
+              <a
+                href="https://linkedin.com/in/rohit-sharma25"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                className="w-10 h-10 rounded-full flex items-center justify-center text-white/70 hover:text-white transition-all duration-300"
+                style={{ border: '1px solid rgba(255,255,255,0.35)', background: 'rgba(255,255,255,0.04)' }}
+              >
+                <svg className="w-[16px] h-[16px] fill-current" viewBox="0 0 24 24">
+                  <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.262-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                </svg>
+              </a>
+
+              {/* Email */}
+              <a
+                href="mailto:rohit.sharma.rnks@gmail.com"
+                aria-label="Email"
+                className="w-10 h-10 rounded-full flex items-center justify-center text-white/70 hover:text-white transition-all duration-300"
+                style={{ border: '1px solid rgba(255,255,255,0.35)', background: 'rgba(255,255,255,0.04)' }}
+              >
+                <Mail className="w-[16px] h-[16px]" />
+              </a>
+            </div>
+
+            {/* Explore My Work CTA */}
             <MagneticButton
-              className="bg-[var(--color-text-main)] text-[var(--color-background)] font-semibold px-8 py-4 hover:opacity-90 transition-all text-[15px]"
+              className="group flex items-center gap-3 text-white text-[13px] md:text-sm font-medium tracking-wider hover:opacity-70 transition-opacity duration-300 cursor-pointer"
               onClick={() => document.getElementById('product')?.scrollIntoView({ behavior: 'smooth' })}
             >
-              Explore My Work
-            </MagneticButton>
-            <a
-              href="#contact"
-              className="group flex items-center gap-2 px-7 py-4 rounded-full border border-[color-mix(in_srgb,var(--color-text-main)_12%,transparent)] bg-[color-mix(in_srgb,var(--color-text-main)_3%,transparent)] text-[color-mix(in_srgb,var(--color-text-main)_80%,transparent)] hover:text-[var(--color-text-main)] hover:border-[color-mix(in_srgb,var(--color-text-main)_25%,transparent)] hover:bg-[color-mix(in_srgb,var(--color-text-main)_6%,transparent)] transition-all duration-300 font-medium text-[15px] backdrop-blur-sm"
-            >
-              Let's Build Together
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
-            </a>
-            <MagneticButton
-              className="bg-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] border border-[color-mix(in_srgb,var(--color-text-main)_15%,transparent)] text-[color-mix(in_srgb,var(--color-text-main)_80%,transparent)] hover:bg-[color-mix(in_srgb,var(--color-text-main)_20%,transparent)] transition-colors px-7 py-4 text-[15px]"
-              onClick={toggleTheme}
-            >
-              <span className="flex items-center gap-2">
-                {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-                {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
-              </span>
+              <span>Explore My Work</span>
+              <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
             </MagneticButton>
           </motion.div>
 
-          {/* Trust Indicators */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 0.5 }}
-            className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2"
-          >
-            {[
-              { dot: 'bg-[color-mix(in_srgb,var(--color-text-main)_30%,transparent)]', text: 'Building AutoFixNow' },
-              { dot: 'bg-[color-mix(in_srgb,var(--color-text-main)_30%,transparent)]', text: 'AI Systems' },
-              { dot: 'bg-emerald-400', text: 'Open to Opportunities', glow: true },
-            ].map((item, i) => (
-              <div key={i} className="flex items-center gap-2">
-                <div
-                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${item.dot}`}
-                  style={item.glow ? { boxShadow: '0 0 6px rgba(52,211,153,0.9)' } : {}}
-                />
-                <span className="text-sm font-mono text-[color-mix(in_srgb,var(--color-text-main)_40%,transparent)]">{item.text}</span>
-              </div>
-            ))}
-          </motion.div>
         </div>
-      </motion.div>
-
-      {/* Scroll cue */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2, duration: 1 }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2"
-      >
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
-          className="w-px h-10 bg-gradient-to-b from-[color-mix(in_srgb,var(--color-text-main)_30%,transparent)] to-transparent"
-        />
-        <span className="text-[10px] font-mono text-[color-mix(in_srgb,var(--color-text-main)_20%,transparent)] tracking-widest uppercase">Scroll</span>
       </motion.div>
     </section>
   );

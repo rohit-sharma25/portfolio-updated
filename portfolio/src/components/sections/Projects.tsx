@@ -47,17 +47,17 @@ function ProjectCard({ project, index, onOpenCaseStudy }: { project: Project; in
     const y = e.clientY - rect.top;
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
-    setRotation({ x: (y - centerY) / 12, y: (centerX - x) / 12 });
+    setRotation({ x: (y - centerY) / 16, y: (centerX - x) / 16 });
   };
 
   const handleMouseLeave = () => setRotation({ x: 0, y: 0 });
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-50px' }}
-      transition={{ duration: 0.5, delay: index * 0.08 }}
+      transition={{ duration: 0.6, delay: index * 0.06 }}
       className="group relative"
     >
       <motion.div
@@ -65,80 +65,73 @@ function ProjectCard({ project, index, onOpenCaseStudy }: { project: Project; in
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         animate={{ rotateX: rotation.x, rotateY: rotation.y }}
-        transition={{ type: 'spring', stiffness: 200, damping: 18 }}
-        className="relative rounded-2xl overflow-hidden border border-[color-mix(in_srgb,var(--color-text-main)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-text-main)_2%,transparent)] hover:border-[color-mix(in_srgb,var(--color-primary)_25%,transparent)] transition-all duration-500 h-full"
+        transition={{ type: 'spring', stiffness: 220, damping: 20 }}
+        className="relative rounded-3xl overflow-hidden border border-white/10 bg-[#0a0a0a] hover:border-white/25 transition-all duration-500 h-full flex flex-col justify-between shadow-xl hover:shadow-[0_15px_40px_rgba(0,0,0,0.9)]"
         style={{ transformStyle: 'preserve-3d', perspective: 1000 }}
       >
-        {/* Card Glow */}
-        <div className="absolute -inset-0.5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl blur-xl"
-          style={{ background: 'radial-gradient(400px circle at 50% 50%, rgba(168,85,247,0.08), transparent)' }} />
-
-        {/* Image area */}
-        <div className="relative h-48 overflow-hidden bg-[color-mix(in_srgb,var(--color-text-main)_3%,transparent)]">
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[color-mix(in_srgb,var(--color-background)_90%,transparent)] z-10" />
+        {/* Large Screenshot Image Area */}
+        <div className="relative h-60 md:h-64 overflow-hidden bg-black/60 border-b border-white/10 group">
           {project.imageUrl ? (
             <img
               src={project.imageUrl}
               alt={project.title}
-              className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
+              className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out"
               loading="lazy"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <LayoutTemplate className="w-12 h-12 text-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)]" />
+            <div className="w-full h-full flex items-center justify-center bg-[#111]">
+              <LayoutTemplate className="w-12 h-12 text-white/20" />
             </div>
           )}
-          {/* Role badge */}
+          {/* Role Tag */}
           {project.role && (
-            <span className="absolute top-3 left-3 z-20 px-3 py-1 rounded-full text-[10px] font-mono font-medium backdrop-blur-md border"
-              style={{
-                background: 'rgba(0,0,0,0.6)',
-                borderColor: 'rgba(255,255,255,0.08)',
-                color: 'rgba(255,255,255,0.8)',
-              }}>
+            <span className="absolute top-4 left-4 z-20 px-3.5 py-1 rounded-full text-[10px] font-mono tracking-widest uppercase bg-black/80 border border-white/15 text-white/80 backdrop-blur-md">
               {project.role}
             </span>
           )}
         </div>
 
-        {/* Content */}
-        <div className="p-5 relative z-10 flex flex-col justify-between" style={{ minHeight: '120px' }}>
-          <h3 className="text-base font-semibold text-[var(--color-text-main)] mb-4 font-heading group-hover:text-[var(--color-primary)] transition-colors">
-            {project.title}
-          </h3>
+        {/* Content & Apple-style minimal typography */}
+        <div className="p-6 md:p-7 flex flex-col justify-between flex-1">
+          <div>
+            <h3 className="text-xl font-medium text-white mb-2 font-heading tracking-tight group-hover:text-white/90 transition-colors">
+              {project.title}
+            </h3>
+            <p className="text-white/60 text-xs md:text-sm leading-relaxed mb-6 font-body line-clamp-2">
+              {project.desc}
+            </p>
+          </div>
 
-          {/* Actions */}
-          <div className="flex items-center gap-3">
+          {/* Actions - Primary white pill & secondary thin outline */}
+          <div className="flex items-center gap-3 pt-2">
             <button
               onClick={() => onOpenCaseStudy(project)}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300"
-              style={{
-                background: 'var(--color-primary)',
-                color: '#fff',
-              }}
+              className="px-5 py-2.5 rounded-full text-xs font-medium bg-white text-black hover:bg-white/90 shadow-sm transition-all duration-300 transform hover:-translate-y-0.5 cursor-pointer"
             >
               View Details
             </button>
+
             {liveHref && (
-              <a href={liveHref} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
-                style={{
-                  background: 'color-mix(in srgb, var(--color-text-main) 6%, transparent)',
-                  color: 'color-mix(in srgb, var(--color-text-main) 60%, transparent)',
-                  border: '1px solid color-mix(in srgb, var(--color-text-main) 8%, transparent)',
-                }}>
-                <ExternalLink className="w-3 h-3" />
-                Live
+              <a
+                href={liveHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-medium border border-white/20 text-white hover:border-white/50 hover:bg-white/5 transition-all duration-300 transform hover:-translate-y-0.5"
+              >
+                <ExternalLink className="w-3.5 h-3.5 text-white/80" />
+                <span>Live</span>
               </a>
             )}
+
             {githubHref && (
-              <a href={githubHref} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ml-auto"
-                style={{
-                  color: 'color-mix(in srgb, var(--color-text-main) 40%, transparent)',
-                }}>
-                <Code2 className="w-3 h-3" />
-                Code
+              <a
+                href={githubHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-medium text-white/50 hover:text-white transition-colors ml-auto"
+              >
+                <Code2 className="w-3.5 h-3.5" />
+                <span>Code</span>
               </a>
             )}
           </div>
@@ -350,29 +343,27 @@ export function Projects() {
         <SectionHeading title="My Projects" subtitle="Selected Work" />
 
         {/* ── Filter Tabs ── */}
-        <div className="flex items-center gap-2 flex-wrap mt-10 mb-12">
+        <div className="flex items-center gap-3 flex-wrap mt-10 mb-14">
           {ALL_FILTER_TAGS.map((tag) => {
             const isActive = activeFilter === tag;
             return (
               <motion.button
                 key={tag}
                 onClick={() => setActiveFilter(tag)}
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
-                className="px-5 py-2 rounded-full text-sm font-medium transition-all duration-300"
-                style={{
-                  background: isActive ? 'var(--color-primary)' : 'rgba(255,255,255,0.04)',
-                  border: isActive ? '1px solid var(--color-primary)' : '1px solid rgba(255,255,255,0.08)',
-                  color: isActive ? '#fff' : 'rgba(255,255,255,0.55)',
-                  boxShadow: isActive ? '0 4px 20px rgba(168,85,247,0.35)' : 'none',
-                }}
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                className={`px-5 py-2 rounded-full text-xs font-mono tracking-widest uppercase transition-all duration-300 cursor-pointer ${
+                  isActive
+                    ? 'bg-white text-black border border-white shadow-[0_4px_20px_rgba(255,255,255,0.2)]'
+                    : 'bg-transparent text-white/60 border border-white/15 hover:border-white/40 hover:text-white hover:bg-white/5'
+                }`}
               >
                 {tag}
               </motion.button>
             );
           })}
-          <span className="ml-auto text-xs font-mono text-[color-mix(in_srgb,var(--color-text-main)_25%,transparent)] tabular-nums">
-            {filteredProjects.length} / {MAIN_PROJECTS.length} shown
+          <span className="ml-auto text-xs font-mono text-white/40 tabular-nums tracking-wider">
+            {filteredProjects.length} / {MAIN_PROJECTS.length} SHOWN
           </span>
         </div>
 

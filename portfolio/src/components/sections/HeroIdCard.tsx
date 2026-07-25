@@ -317,7 +317,7 @@ export function HeroIdCard({ containerRef }: HeroIdCardProps) {
             {/* Info Section */}
             <div className="h-[95px] bg-[#f4f4f5] flex flex-col justify-center items-center text-center px-4 shrink-0 shadow-[0_-4px_15px_rgba(0,0,0,0.05)] z-10 relative">
               <h2 className="font-heading font-black text-2xl text-gray-900 tracking-tight leading-none uppercase mb-1">Rohit Sharma</h2>
-              <div className="w-6 h-[2px] bg-purple-600 rounded-full mb-1.5" />
+              <div className="w-6 h-[2px] bg-black/80 rounded-full mb-1.5" />
               <p className="font-sans text-[11px] font-bold text-gray-600 uppercase tracking-widest">AI Engineer</p>
               <p className="font-mono text-[9px] text-gray-400 absolute bottom-3 tracking-widest">EMP: RS-2026</p>
             </div>
@@ -340,7 +340,7 @@ export function HeroIdCard({ containerRef }: HeroIdCardProps) {
             {/* Header */}
             <div className="bg-gray-900 text-white pt-8 pb-4 px-6 text-center shadow-md">
               <h3 className="font-heading font-black text-lg tracking-widest uppercase">AI Engineer</h3>
-              <p className="text-[10px] font-mono text-purple-300 mt-1 uppercase tracking-[0.2em]">Full Stack Architect</p>
+              <p className="text-[10px] font-mono text-white/70 mt-1 uppercase tracking-[0.2em]">Full Stack Architect</p>
             </div>
 
             <div className="flex-1 flex flex-col px-5 py-4 justify-between">
@@ -375,7 +375,7 @@ export function HeroIdCard({ containerRef }: HeroIdCardProps) {
 
               {/* Contact & Status */}
               <div className="text-center">
-                <p className="text-[11px] font-mono text-purple-600 font-bold mb-3">rohit.sharma.rnks@gmail.com</p>
+                <p className="text-[11px] font-mono text-gray-900 font-bold mb-3">rohit.sharma.rnks@gmail.com</p>
                 <div className="h-[1px] w-full bg-gray-200 mb-3" />
                 <div className="flex items-center justify-center gap-2">
                   <span className="relative flex h-2.5 w-2.5">

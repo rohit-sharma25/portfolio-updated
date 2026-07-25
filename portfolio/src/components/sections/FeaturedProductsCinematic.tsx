@@ -15,7 +15,7 @@ const PROJECTS_DATA: CinematicProject[] = [
     imageUrl: '/AutoFixNow.png',
     liveUrl: 'https://autofixnow.onrender.com/login',
     githubUrl: 'https://github.com/rohit-sharma25/AutoFixNow',
-    bgGradient: 'rgba(168, 85, 247, 0.15)', // Purple + Blue (Subtle)
+    bgGradient: 'rgba(255, 255, 255, 0.04)',
     metrics: [
       { label: 'Role', value: 'Team Leader' },
       { label: 'Type', value: 'Hackathon Project' },
@@ -46,7 +46,7 @@ const PROJECTS_DATA: CinematicProject[] = [
     imageUrl: '/medi-1.png',
     liveUrl: 'https://medi-ai-os.vercel.app/',
     githubUrl: 'https://github.com/rohit-sharma25',
-    bgGradient: 'rgba(56, 189, 248, 0.15)', // Blue + Cyan
+    bgGradient: 'rgba(255, 255, 255, 0.04)',
     metrics: [
       { label: 'Role', value: 'AI Engineer' },
       { label: 'Type', value: 'Multi-Agent System' },
@@ -76,7 +76,7 @@ const PROJECTS_DATA: CinematicProject[] = [
     imageUrl: '/sahayak.png',
     liveUrl: 'https://aiimshospitalquery-bot-production.up.railway.app/',
     githubUrl: 'https://github.com/rohit-sharma25',
-    bgGradient: 'rgba(52, 211, 153, 0.15)', // Green + Emerald
+    bgGradient: 'rgba(255, 255, 255, 0.04)',
     metrics: [
       { label: 'Role', value: 'Lead Developer' },
       { label: 'Type', value: 'Enterprise AI' },
@@ -104,7 +104,7 @@ const PROJECTS_DATA: CinematicProject[] = [
     badge: 'Concept',
     problem: 'Passive video consumption leads to low retention and engagement in online learning.',
     imageUrl: '/entarative learning.png',
-    bgGradient: 'rgba(249, 115, 22, 0.15)', // Orange + Purple
+    bgGradient: 'rgba(255, 255, 255, 0.04)',
     metrics: [
       { label: 'Role', value: 'Creator' },
       { label: 'Type', value: 'Generative AI' },
@@ -133,7 +133,7 @@ const PROJECTS_DATA: CinematicProject[] = [
     imageUrl: '/expensifer.png',
     liveUrl: 'https://expensifier-ashy.vercel.app/',
     githubUrl: 'https://github.com/rohit-sharma25',
-    bgGradient: 'rgba(217, 70, 239, 0.15)', // Purple + Gold
+    bgGradient: 'rgba(255, 255, 255, 0.04)',
     metrics: [
       { label: 'Role', value: 'Full Stack Dev' },
       { label: 'Type', value: 'Web App' },

@@ -167,21 +167,21 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
             style={{ overflow: 'hidden' }}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-white/5 backdrop-blur-sm">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#0a0a0a]">
               <div className="flex items-center gap-3">
-                <div className="relative flex items-center justify-center w-10 h-10 rounded-full bg-white/10 shadow-[0_0_15px_rgba(168,85,247,0.3)] border border-purple-500/30">
-                   <Cpu className="w-5 h-5 text-purple-400" />
+                <div className="relative flex items-center justify-center w-10 h-10 rounded-full bg-white/10 shadow-[0_0_15px_rgba(255,255,255,0.25)] border border-white/20">
+                   <Cpu className="w-5 h-5 text-white" />
                 </div>
                 <div>
                   <h2 className="text-lg font-medium text-white">{personality.name}</h2>
-                  <p className="text-xs text-purple-400 flex items-center gap-1">
-                    <Sparkles className="w-3 h-3" /> Digital Twin
+                  <p className="text-xs text-white/60 flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-white" /> Digital Twin
                   </p>
                 </div>
               </div>
               <button
                 onClick={onClose}
-                className="p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-full transition-colors"
+                className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -190,7 +190,7 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
             {/* Chat Area */}
             <div
               ref={chatContainerRef}
-              className="flex-1 min-h-0 p-4 md:p-6 space-y-4 md:space-y-6 custom-scrollbar"
+              className="flex-1 min-h-0 p-4 md:p-6 space-y-4 md:space-y-6 custom-scrollbar bg-[#050505]"
               style={{ overflowY: 'scroll', overscrollBehavior: 'contain' }}
             >
               {messages.map((msg) => (
@@ -202,8 +202,8 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
                 >
                   <div className={`max-w-[80%] md:max-w-[70%] rounded-2xl px-5 py-4 ${
                     msg.sender === 'user' 
-                      ? 'bg-purple-600/20 border border-purple-500/30 text-white' 
-                      : 'bg-white/5 border border-white/10 text-gray-200'
+                      ? 'bg-white/15 border border-white/20 text-white shadow-md' 
+                      : 'bg-[#0a0a0a] border border-white/10 text-white/80'
                   }`}>
                     <p className="leading-relaxed">{msg.text}</p>
                     
@@ -214,7 +214,7 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
                           <button
                             key={i}
                             onClick={() => handleActionClick(action)}
-                            className="text-xs px-3 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/40 text-purple-300 transition-colors border border-purple-500/30 flex items-center gap-2"
+                            className="text-xs px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/20 flex items-center gap-2 cursor-pointer"
                           >
                             {action.label}
                           </button>
@@ -231,10 +231,10 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
                   animate={{ opacity: 1 }}
                   className="flex justify-start"
                 >
-                  <div className="bg-white/5 border border-white/10 rounded-2xl px-5 py-4 flex items-center gap-1">
-                    <div className="w-2 h-2 rounded-full bg-purple-400 animate-bounce" style={{ animationDelay: '0ms' }} />
-                    <div className="w-2 h-2 rounded-full bg-purple-400 animate-bounce" style={{ animationDelay: '150ms' }} />
-                    <div className="w-2 h-2 rounded-full bg-purple-400 animate-bounce" style={{ animationDelay: '300ms' }} />
+                  <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl px-5 py-4 flex items-center gap-1.5">
+                    <div className="w-2 h-2 rounded-full bg-white animate-bounce" style={{ animationDelay: '0ms' }} />
+                    <div className="w-2 h-2 rounded-full bg-white animate-bounce" style={{ animationDelay: '150ms' }} />
+                    <div className="w-2 h-2 rounded-full bg-white animate-bounce" style={{ animationDelay: '300ms' }} />
                   </div>
                 </motion.div>
               )}
@@ -242,13 +242,13 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
             </div>
 
             {/* Input Area */}
-            <div className="p-4 md:p-6 border-t border-white/5 bg-white/5">
+            <div className="p-4 md:p-6 border-t border-white/10 bg-[#0a0a0a]">
               <div className="flex gap-2 mb-3 md:mb-4 overflow-x-auto pb-2 scrollbar-hide">
                 {['Who is Rohit?', 'Tell me about AutoFixNow', 'What hackathons has he won?', 'Download resume'].map((prompt, i) => (
                   <button
                     key={i}
                     onClick={() => handleSuggestedPrompt(prompt)}
-                    className="whitespace-nowrap text-xs text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded-full border border-white/10 transition-colors"
+                    className="whitespace-nowrap text-xs text-white/60 hover:text-white bg-white/5 hover:bg-white/10 px-3.5 py-1.5 rounded-full border border-white/10 transition-colors cursor-pointer"
                   >
                     {prompt}
                   </button>
@@ -260,24 +260,24 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
                 onSubmit={(e) => { e.preventDefault(); handleSend().catch(() => {}); }}
                 className="relative flex items-center"
               >
-                <Command className="absolute left-4 w-5 h-5 text-gray-500" />
+                <Command className="absolute left-4 w-5 h-5 text-white/40" />
                 <input
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Ask R.AI anything about Rohit..."
-                  className="w-full bg-black/40 border border-white/10 rounded-xl py-4 pl-12 pr-16 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all"
+                  className="w-full bg-black border border-white/15 rounded-xl py-4 pl-12 pr-16 text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-white/50 transition-all text-sm"
                 />
                 <button
                   type="submit"
                   disabled={!input.trim() || isTyping}
-                  className="absolute right-2 p-2 bg-purple-600 hover:bg-purple-500 disabled:bg-gray-700 disabled:opacity-50 rounded-lg transition-colors flex items-center justify-center text-white"
+                  className="absolute right-2.5 p-2.5 bg-white text-black hover:bg-white/90 disabled:bg-white/10 disabled:text-white/30 rounded-lg transition-colors flex items-center justify-center cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
                 </button>
               </form>
-              <div className="mt-3 text-center text-[10px] text-gray-600 flex items-center justify-center gap-1">
-                Press <span className="px-1 py-0.5 rounded bg-white/10 border border-white/5">Enter <CornerDownLeft className="inline w-2 h-2" /></span> to send, <span className="px-1 py-0.5 rounded bg-white/10 border border-white/5">Esc</span> to close
+              <div className="mt-3 text-center text-[10px] font-mono text-white/30 flex items-center justify-center gap-1">
+                Press <span className="px-1 py-0.5 rounded bg-white/10 border border-white/10">Enter <CornerDownLeft className="inline w-2 h-2" /></span> to send, <span className="px-1 py-0.5 rounded bg-white/10 border border-white/10">Esc</span> to close
               </div>
             </div>
           </motion.div>
