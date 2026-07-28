@@ -32,6 +32,7 @@ export function DashboardView({ onSelectCapability }: DashboardViewProps) {
         const reposRes = await fetch(`https://api.github.com/users/${username}/repos?sort=updated&per_page=10`);
         if (!reposRes.ok) return;
         const repos = await reposRes.json();
+        if (!Array.isArray(repos)) return;
         
         // Find top language
         const languages = repos.map((r: any) => r.language).filter(Boolean);
@@ -56,13 +57,21 @@ export function DashboardView({ onSelectCapability }: DashboardViewProps) {
           stars: sortedByStars[0].stargazers_count
         } : null;
 
-        // Fetch latest event for commit
-        const eventsRes = await fetch(`https://api.github.com/users/${username}/events/public?per_page=5`);
-        const events = await eventsRes.json();
-        const pushEvent = events.find((e: any) => e.type === 'PushEvent');
-        let latestCommitMsg = null;
-        if (pushEvent && pushEvent.payload.commits.length > 0) {
-          latestCommitMsg = pushEvent.payload.commits[0].message;
+        // Fetch latest event for commit safely
+        let latestCommitMsg: string | null = null;
+        try {
+          const eventsRes = await fetch(`https://api.github.com/users/${username}/events/public?per_page=5`);
+          if (eventsRes.ok) {
+            const events = await eventsRes.json();
+            if (Array.isArray(events)) {
+              const pushEvent = events.find((e: any) => e.type === 'PushEvent');
+              if (pushEvent?.payload?.commits && Array.isArray(pushEvent.payload.commits) && pushEvent.payload.commits.length > 0) {
+                latestCommitMsg = pushEvent.payload.commits[0].message;
+              }
+            }
+          }
+        } catch {
+          // Ignore secondary fetch errors and fallback to null
         }
 
         setGithubStats({

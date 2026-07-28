@@ -212,7 +212,7 @@ export function Timeline() {
                             </div>
 
                             {/* Company / Project title */}
-                            <h3 className="text-xl font-medium font-heading text-white leading-tight mb-1 group-hover:text-white/90 transition-colors truncate">
+                            <h3 className="text-lg md:text-xl font-medium font-heading text-white leading-tight mb-1 group-hover:text-white/90 transition-colors break-words">
                               {(exp as any).project ? (exp as any).project : exp.company}
                             </h3>
                             {(exp as any).project && (

@@ -274,19 +274,21 @@ export function GitHubStats() {
                 Yearly Contributions
               </h3>
             </div>
-            <div className="flex justify-center">
-              <GitHubCalendar
-                username={GITHUB_USERNAME}
-                showTotalCount={false}
-                showMonthLabels={true}
-                colorScheme="dark"
-                theme={{
-                  dark: ['#1a1a2e', '#0e4429', '#006d32', '#26a641', '#39d353'],
-                }}
-                labels={{
-                  totalCount: '{{count}} contributions in the last year',
-                }}
-              />
+            <div className="w-full overflow-x-auto custom-scrollbar pb-2">
+              <div className="min-w-[700px] md:min-w-0 flex justify-center">
+                <GitHubCalendar
+                  username={GITHUB_USERNAME}
+                  showTotalCount={false}
+                  showMonthLabels={true}
+                  colorScheme="dark"
+                  theme={{
+                    dark: ['#1a1a2e', '#0e4429', '#006d32', '#26a641', '#39d353'],
+                  }}
+                  labels={{
+                    totalCount: '{{count}} contributions in the last year',
+                  }}
+                />
+              </div>
             </div>
           </div>
         </motion.div>

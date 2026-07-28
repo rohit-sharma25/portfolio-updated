@@ -137,8 +137,7 @@ export function About() {
                   {/* Badge */}
                   <div
                     ref={badgeContainerRef}
-                    className="relative w-full"
-                    style={{ height: '580px' }}
+                    className="relative w-full h-[360px] sm:h-[480px] md:h-[580px]"
                   >
                     <HeroIdCard containerRef={badgeContainerRef} />
                   </div>

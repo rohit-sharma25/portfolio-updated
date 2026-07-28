@@ -197,7 +197,7 @@ export function FeaturedProductsCinematic() {
           return (
             <div 
               key={project.id} 
-              className="sticky w-full flex justify-center px-4 md:px-8"
+              className="sticky w-full flex justify-center px-3 sm:px-4 md:px-8"
               style={{ 
                 top: stickyTop,
                 height: '100vh',
@@ -210,7 +210,7 @@ export function FeaturedProductsCinematic() {
                   scale,
                   transformOrigin: 'top center'
                 }}
-                className="relative w-full max-w-[1400px] h-[calc(100vh-100px)] md:h-[calc(100vh-120px)] rounded-[2.5rem] overflow-hidden border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] shadow-2xl bg-[var(--color-background)]"
+                className="relative w-full max-w-[1400px] h-[calc(100vh-80px)] sm:h-[calc(100vh-100px)] lg:h-[calc(100vh-120px)] rounded-[1.8rem] sm:rounded-[2.5rem] overflow-hidden border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] shadow-2xl bg-[var(--color-background)]"
               >
                 {/* Dark depth overlay */}
                 <motion.div 
@@ -226,47 +226,47 @@ export function FeaturedProductsCinematic() {
                   }}
                 />
 
-                <div className="relative z-10 w-full h-full">
-                  <div className="container max-w-7xl mx-auto h-full px-6 flex flex-col lg:flex-row items-center gap-12 lg:gap-24 pt-20">
+                <div className="relative z-10 w-full h-full overflow-y-auto lg:overflow-hidden custom-scrollbar" data-lenis-prevent="true">
+                  <div className="container max-w-7xl mx-auto h-full px-4 sm:px-6 flex flex-col lg:flex-row items-center gap-6 sm:gap-12 lg:gap-24 pt-8 sm:pt-14 lg:pt-20 pb-12 lg:pb-0">
                     
                     {/* LEFT SIDE: Content & Reveals */}
-                    <div className="w-full lg:w-5/12 h-full flex flex-col justify-center pb-20">
+                    <div className="w-full lg:w-5/12 lg:h-full flex flex-col justify-center lg:pb-20">
                       <motion.div 
                         initial={{ opacity: 0, y: 30 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: false, margin: "-20%" }}
                         transition={{ duration: 0.8 }}
-                        className="mb-12"
+                        className="mb-6 sm:mb-12"
                       >
-                        <div className="flex items-center gap-3 mb-4">
-                          <span className="px-3 py-1 rounded-full bg-[color-mix(in_srgb,var(--color-text-main)_5%,transparent)] border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] text-xs font-semibold uppercase tracking-wider text-[var(--color-text-main)]">
+                        <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+                          <span className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-[color-mix(in_srgb,var(--color-text-main)_5%,transparent)] border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--color-text-main)]">
                             {project.category}
                           </span>
-                          <span className="px-3 py-1 rounded-full bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
+                          <span className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
                             {project.badge}
                           </span>
                         </div>
                         
-                        <h2 className="text-5xl lg:text-7xl font-heading font-bold mb-6 tracking-tight text-[var(--color-text-main)]">
+                        <h2 className="text-3xl sm:text-5xl lg:text-7xl font-heading font-bold mb-3 sm:mb-6 tracking-tight text-[var(--color-text-main)]">
                           {project.title}
                         </h2>
-                        <p className="text-xl text-[var(--color-text-muted)] font-body leading-relaxed mb-8">
+                        <p className="text-sm sm:text-xl text-[var(--color-text-muted)] font-body leading-relaxed mb-5 sm:mb-8">
                           {project.summary}
                         </p>
 
                         <button
                           onClick={() => setActiveProject(project)}
-                          className="group relative inline-flex items-center justify-center gap-2 px-8 py-4 bg-[var(--color-text-main)] text-[var(--color-background)] rounded-full font-semibold overflow-hidden transition-transform hover:scale-105"
+                          className="group relative inline-flex items-center justify-center gap-2 px-6 py-3 sm:px-8 sm:py-4 bg-[var(--color-text-main)] text-[var(--color-background)] rounded-full text-xs sm:text-base font-semibold overflow-hidden transition-transform hover:scale-105 cursor-pointer"
                         >
                           <span className="relative z-10 flex items-center gap-2">
-                            <LayoutTemplate className="w-5 h-5" /> View Case Study
+                            <LayoutTemplate className="w-4 h-4 sm:w-5 sm:h-5" /> View Case Study
                           </span>
                           <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
                         </button>
                       </motion.div>
 
                       {/* Scroll Reveals Section */}
-                      <div className="space-y-16 overflow-y-auto pr-4 custom-scrollbar flex-1 pb-32" style={{ maskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)' }} data-lenis-prevent="true">
+                      <div className="space-y-6 sm:space-y-16 lg:overflow-y-auto pr-2 sm:pr-4 custom-scrollbar lg:flex-1 lg:pb-32" style={{ maskImage: 'linear-gradient(to bottom, black 85%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, black 85%, transparent 100%)' }}>
                         {project.scrollReveals.map((reveal, idx) => (
                           <motion.div
                             key={idx}
@@ -274,12 +274,12 @@ export function FeaturedProductsCinematic() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ margin: "-20% 0px -20% 0px" }}
                             transition={{ duration: 0.6 }}
-                            className="border-l-2 border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] pl-6"
+                            className="border-l-2 border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] pl-4 sm:pl-6"
                           >
-                            <h4 className="text-sm font-semibold uppercase tracking-[0.15em] text-[var(--color-text-main)] mb-3">
+                            <h4 className="text-xs sm:text-sm font-semibold uppercase tracking-[0.15em] text-[var(--color-text-main)] mb-2 sm:mb-3">
                               {reveal.title}
                             </h4>
-                            <div className="text-[var(--color-text-muted)] leading-relaxed font-body">
+                            <div className="text-xs sm:text-base text-[var(--color-text-muted)] leading-relaxed font-body">
                               {reveal.content}
                             </div>
                           </motion.div>
@@ -288,13 +288,13 @@ export function FeaturedProductsCinematic() {
                     </div>
 
                     {/* RIGHT SIDE: Visual Mockup */}
-                    <div className="w-full lg:w-7/12 h-full flex items-center justify-center pointer-events-none relative">
+                    <div className="w-full lg:w-7/12 lg:h-full flex items-center justify-center pointer-events-none relative shrink-0">
                       <motion.div 
                         initial={{ opacity: 0, scale: 0.9, rotateY: 10 }}
                         whileInView={{ opacity: 1, scale: 1, rotateY: 0 }}
                         viewport={{ margin: "-20%" }}
                         transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-                        className="relative w-full aspect-square md:aspect-[4/3] rounded-[2rem] overflow-hidden bg-gradient-to-br from-[color-mix(in_srgb,var(--color-text-main)_5%,transparent)] to-transparent border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] shadow-2xl backdrop-blur-md"
+                        className="relative w-full aspect-[16/10] sm:aspect-[4/3] rounded-[1.5rem] sm:rounded-[2rem] overflow-hidden bg-gradient-to-br from-[color-mix(in_srgb,var(--color-text-main)_5%,transparent)] to-transparent border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] shadow-2xl backdrop-blur-md"
                         style={{ transformPerspective: 1000 }}
                       >
                         <img 

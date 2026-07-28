@@ -172,43 +172,86 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
         <div className="relative w-full flex-1 flex flex-col justify-between">
 
           {/* ── TYPOGRAPHY + PORTRAIT STAGE ── */}
-          <div className="relative w-full" style={{ minHeight: 'clamp(480px, 75vh, 820px)' }}>
+          <div className="relative w-full" style={{ minHeight: 'clamp(380px, 75vh, 820px)' }}>
 
-            {/* ── Layer 0: Giant name typography ── */}
+            {/* ── Central bloom glow — behind both words, from the center ── */}
+            <div
+              aria-hidden="true"
+              className="absolute pointer-events-none select-none z-[1]"
+              style={{
+                top: '48%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                width: '70vw',
+                height: '40vh',
+                background: 'radial-gradient(ellipse 55% 60% at 50% 50%, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0.05) 35%, transparent 70%)',
+                filter: 'blur(18px)',
+              }}
+            />
+
+            {/* ── Layer 0: Giant name typography — asymmetric split (ROHIT 44% / SHARMA 56%) ── */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
               aria-hidden="true"
-              className="absolute inset-x-0 flex items-center justify-between gap-4 px-2 md:px-4 lg:px-6 z-0 pointer-events-none select-none"
+              className="absolute inset-x-0 flex items-center z-[2] pointer-events-none select-none"
               style={{ top: '48%', transform: 'translateY(-50%)' }}
             >
-              {/* ROHIT — left */}
-              <span
-                className="font-black uppercase leading-none text-white shrink-0"
-                style={{
-                  fontSize: 'clamp(3.5rem, 11vw, 10.5rem)',
-                  letterSpacing: '-0.03em',
-                  fontFamily: "'Clash Display', sans-serif",
-                  lineHeight: 1,
-                }}
-              >
-                ROHIT
-              </span>
+              {/* ROHIT — 44% of width, pinned to left edge */}
+              <div style={{ width: '44%' }} className="flex justify-start items-center overflow-hidden pl-2 sm:pl-3 md:pl-4">
+                <span
+                  className="font-black uppercase leading-none text-white"
+                  style={{
+                    fontSize: 'clamp(2.2rem, 10.2vw, 11rem)',
+                    letterSpacing: '-0.03em',
+                    fontFamily: "'Clash Display', sans-serif",
+                    lineHeight: 1,
+                    textShadow: '0 0 60px rgba(255,255,255,0.55), 0 0 120px rgba(255,255,255,0.25), 0 0 200px rgba(255,255,255,0.1)',
+                    display: 'block',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  ROHIT
+                </span>
+              </div>
 
-              {/* SHARMA — right */}
-              <span
-                className="font-black uppercase leading-none text-white shrink-0"
-                style={{
-                  fontSize: 'clamp(3.5rem, 11vw, 10.5rem)',
-                  letterSpacing: '-0.03em',
-                  fontFamily: "'Clash Display', sans-serif",
-                  lineHeight: 1,
-                }}
-              >
-                SHARMA
-              </span>
+              {/* SHARMA — 56% of width, pinned to right edge */}
+              <div style={{ width: '56%' }} className="flex justify-end items-center overflow-hidden pr-2 sm:pr-3 md:pr-4">
+                <span
+                  className="font-black uppercase leading-none text-white"
+                  style={{
+                    fontSize: 'clamp(2.2rem, 10.2vw, 11rem)',
+                    letterSpacing: '-0.03em',
+                    fontFamily: "'Clash Display', sans-serif",
+                    lineHeight: 1,
+                    textShadow: '0 0 60px rgba(255,255,255,0.55), 0 0 120px rgba(255,255,255,0.25), 0 0 200px rgba(255,255,255,0.1)',
+                    display: 'block',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  SHARMA
+                </span>
+              </div>
             </motion.div>
+
+            {/* ── Portrait halo glow — soft white bloom behind portrait ── */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 flex justify-center pointer-events-none z-[9]"
+              style={{
+                top: '15%',
+              }}
+            >
+              <div
+                style={{
+                  width: 'clamp(280px, 36vw, 520px)',
+                  height: '80%',
+                  background: 'radial-gradient(ellipse 60% 75% at 50% 50%, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 45%, transparent 70%)',
+                  filter: 'blur(28px)',
+                }}
+              />
+            </div>
 
             {/* ── Layer 10: Cinematic portrait — center, overlaps text ── */}
             <motion.div
@@ -227,13 +270,14 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
                 alt="Rohit Sharma"
                 loading="eager"
                 decoding="async"
-                className="object-contain object-bottom"
+                className="object-contain object-bottom max-w-[85vw] sm:max-w-[68vw]"
                 style={{
-                  height: 'clamp(520px, 86vh, 900px)',
+                  height: 'clamp(360px, 80vh, 900px)',
                   width: 'auto',
-                  maxWidth: '68vw',
-                  filter: 'grayscale(100%) contrast(1.2) brightness(1.05)',
+                  filter: 'grayscale(100%) contrast(1.15) brightness(1.08)',
                   marginBottom: '-2px',
+                  WebkitMaskImage: 'linear-gradient(to bottom, black 72%, transparent 98%)',
+                  maskImage: 'linear-gradient(to bottom, black 72%, transparent 98%)',
                 }}
               />
             </motion.div>
@@ -243,12 +287,12 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 1.2, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute bottom-6 left-4 md:left-8 lg:left-10 z-20 max-w-[230px] md:max-w-[280px] pointer-events-none"
+              className="absolute bottom-4 sm:bottom-6 left-3 sm:left-4 md:left-8 lg:left-10 z-20 max-w-[190px] sm:max-w-[230px] md:max-w-[280px] pointer-events-none"
             >
-              <p className="text-[13px] md:text-sm text-white font-medium leading-snug mb-1">
+              <p className="text-[12px] sm:text-[13px] md:text-sm text-white font-medium leading-snug mb-0.5 sm:mb-1">
                 Building intelligent digital products
               </p>
-              <p className="text-[13px] md:text-sm text-white font-medium leading-snug">
+              <p className="text-[12px] sm:text-[13px] md:text-sm text-white font-medium leading-snug">
                 that solve real-world problems.
               </p>
             </motion.div>
@@ -260,7 +304,7 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
               transition={{ duration: 1.2, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
               className="absolute bottom-6 right-4 md:right-8 lg:right-10 z-20 text-right max-w-[200px] md:max-w-[240px] pointer-events-none hidden sm:block"
             >
-              <p className="text-[11px] md:text-xs text-white/50 font-mono leading-relaxed tracking-wide">
+              <p className="text-[12px] md:text-sm text-white/80 font-medium leading-snug">
                 I turn ideas into products —<br />
                 not just code.
               </p>
@@ -269,13 +313,13 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
           </div>
 
           {/* ══════════════════════════════════════════════
-              BOTTOM BAR — social icons left, CTA right
+              BOTTOM BAR — social icons left, CTA right (with clearance for floating AI button)
           ══════════════════════════════════════════════ */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.0, delay: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-30 flex items-center justify-between px-4 md:px-8 lg:px-10 pb-8 md:pb-10 pt-4"
+            className="relative z-30 flex items-center justify-between px-4 md:px-8 lg:px-10 pb-8 md:pb-10 pt-4 pr-16 md:pr-24"
           >
             {/* Social icons */}
             <div className="flex items-center gap-3">
