@@ -226,7 +226,7 @@ export function FeaturedProductsCinematic() {
                   }}
                 />
 
-                <div className="relative z-10 w-full h-full overflow-y-auto lg:overflow-hidden custom-scrollbar" data-lenis-prevent="true">
+                <div className="relative z-10 w-full h-full overflow-y-auto lg:overflow-hidden custom-scrollbar">
                   <div className="container max-w-7xl mx-auto h-full px-4 sm:px-6 flex flex-col lg:flex-row items-center gap-6 sm:gap-12 lg:gap-24 pt-8 sm:pt-14 lg:pt-20 pb-12 lg:pb-0">
                     
                     {/* LEFT SIDE: Content & Reveals */}

@@ -1,11 +1,69 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, Mail } from 'lucide-react';
-import { MagneticButton } from '../ui/MagneticButton';
+import { Mail, ArrowUpRight } from 'lucide-react';
 
 interface HeroProps {
   theme: 'dark' | 'light';
   toggleTheme: () => void;
+}
+
+// GitHub icon SVG
+const GitHubIcon = () => (
+  <svg className="w-[15px] h-[15px] fill-current" viewBox="0 0 24 24">
+    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+  </svg>
+);
+
+// LinkedIn icon SVG
+const LinkedInIcon = () => (
+  <svg className="w-[15px] h-[15px] fill-current" viewBox="0 0 24 24">
+    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.262-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+  </svg>
+);
+
+// Premium social icon with fill-on-hover micro-interaction
+function SocialIcon({ href, label, children, delay }: {
+  href: string;
+  label: string;
+  children: React.ReactNode;
+  delay: number;
+}) {
+  return (
+    <motion.a
+      href={href}
+      target={href.startsWith('mailto') ? undefined : '_blank'}
+      rel="noopener noreferrer"
+      aria-label={label}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] }}
+      whileHover={{ y: -2, scale: 1.06 }}
+      whileTap={{ scale: 0.95 }}
+      className="group relative w-10 h-10 rounded-full flex items-center justify-center overflow-hidden cursor-pointer"
+      style={{
+        border: '1px solid rgba(255,255,255,0.20)',
+        background: 'rgba(255,255,255,0.03)',
+        willChange: 'transform',
+      }}
+    >
+      {/* Fill on hover */}
+      <span
+        className="absolute inset-0 bg-white opacity-0 group-hover:opacity-100 rounded-full"
+        style={{ transition: 'opacity 0.28s ease' }}
+        aria-hidden="true"
+      />
+      {/* Icon — inverts on hover */}
+      <span className="relative z-10 text-white/60 group-hover:text-black" style={{ transition: 'color 0.28s ease' }}>
+        {children}
+      </span>
+      {/* Soft shadow on hover */}
+      <span
+        className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100"
+        style={{ boxShadow: '0 4px 16px rgba(255,255,255,0.10)', transition: 'opacity 0.28s ease' }}
+        aria-hidden="true"
+      />
+    </motion.a>
+  );
 }
 
 // Subtle film grain canvas — editorial texture
@@ -32,7 +90,7 @@ function FilmGrain() {
         for (let i = 0; i < d.length; i += 4) {
           const v = Math.random() * 255;
           d[i] = v; d[i + 1] = v; d[i + 2] = v;
-          d[i + 3] = 15; // very faint
+          d[i + 3] = 13; // very faint
         }
         ctx.putImageData(imgData, 0, 0);
       }
@@ -46,8 +104,8 @@ function FilmGrain() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="absolute inset-0 w-full h-full pointer-events-none z-[1] mix-blend-overlay"
-      style={{ opacity: 0.35, imageRendering: 'pixelated' }}
+      className="absolute inset-0 w-full h-full pointer-events-none z-[1] mix-blend-soft-light"
+      style={{ opacity: 0.12, imageRendering: 'pixelated' }}
     />
   );
 }
@@ -74,23 +132,27 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
     return () => window.removeEventListener('mousemove', onMouseMove);
   }, [onMouseMove]);
 
+  // CTA hover states
+  const [primaryHover, setPrimaryHover] = useState(false);
+  const [secondaryHover, setSecondaryHover] = useState(false);
+
   return (
     <section
       ref={sectionRef}
       id="home"
-      className="relative w-full min-h-screen bg-[#050505] text-white overflow-hidden flex flex-col"
+      className="relative w-full min-h-screen bg-black text-white overflow-hidden flex flex-col"
       style={{ fontFamily: "'Clash Display', 'Inter', sans-serif" }}
     >
       {/* ── Subtle film grain texture ── */}
       <FilmGrain />
 
-      {/* ── Radial vignette — darkens edges ── */}
+      {/* ── Edge fades — only darken top and bottom, no center band ── */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none z-[2]"
         style={{
           background:
-            'radial-gradient(ellipse 80% 80% at 50% 50%, transparent 30%, rgba(5,5,5,0.55) 65%, rgba(5,5,5,0.95) 100%)',
+            'linear-gradient(to bottom, rgba(5,5,5,0.72) 0%, transparent 15%, transparent 75%, rgba(5,5,5,0.92) 100%)',
         }}
       />
 
@@ -99,8 +161,8 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none z-[2]"
         style={{
-          background: `radial-gradient(700px circle at ${cursor.x}% ${cursor.y}%, rgba(255,255,255,0.035), transparent 55%)`,
-          transition: 'background 0.6s ease-out',
+          background: `radial-gradient(650px circle at ${cursor.x}% ${cursor.y}%, rgba(255,255,255,0.028), transparent 52%)`,
+          transition: 'background 0.7s ease-out',
         }}
       />
 
@@ -108,51 +170,82 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
           NAVBAR
       ══════════════════════════════════════════════ */}
       <motion.nav
-        initial={{ opacity: 0, y: -16 }}
+        initial={{ opacity: 0, y: -14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-40 w-full flex items-center justify-between px-6 md:px-10 lg:px-14 pt-7 pb-4"
       >
         {/* Logo */}
-        <a
+        <motion.a
           href="#home"
-          className="text-sm md:text-base font-bold tracking-[0.22em] uppercase text-white hover:opacity-70 transition-opacity duration-300"
-          style={{ fontFamily: "'Clash Display', sans-serif" }}
+          className="text-[13px] md:text-[14px] font-bold uppercase text-white"
+          style={{ fontFamily: "'Clash Display', sans-serif", letterSpacing: '0.24em' }}
+          whileHover={{ opacity: 0.6, y: -1 }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
         >
           ROHIT SHARMA
-        </a>
+        </motion.a>
 
         {/* Nav links — centered */}
-        <div className="hidden md:flex items-center gap-8 lg:gap-12 text-[11px] lg:text-xs uppercase tracking-[0.18em] font-medium text-white/50">
+        <div className="hidden md:flex items-center gap-8 lg:gap-12 text-[11.5px] lg:text-[12px] uppercase tracking-[0.20em] font-medium text-white/45">
           {[
             { label: 'Home', href: '#home' },
             { label: 'About', href: '#about' },
             { label: 'Work', href: '#product' },
             { label: 'Contact', href: '#contact' },
-          ].map((item) => (
-            <a
+          ].map((item, i) => (
+            <motion.a
               key={item.label}
               href={item.href}
-              className="relative group py-1 hover:text-white transition-colors duration-300"
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.08 + i * 0.07, ease: [0.16, 1, 0.3, 1] }}
+              className="relative group py-1 hover:text-white"
+              style={{ transition: 'color 0.28s ease' }}
+              whileHover={{ y: -1 }}
             >
               {item.label}
-              <span className="absolute bottom-0 left-0 h-[1px] w-0 bg-white transition-all duration-300 group-hover:w-full" />
-            </a>
+              <span
+                className="absolute bottom-0 left-0 h-[1px] w-0 bg-white/60 group-hover:w-full"
+                style={{ transition: 'width 0.28s ease' }}
+              />
+            </motion.a>
           ))}
         </div>
 
-        {/* Theme toggle */}
-        <button
+        {/* Theme toggle — refined to feel like part of the nav */}
+        <motion.button
           onClick={toggleTheme}
           aria-label="Toggle theme"
-          className="relative w-[52px] h-[28px] rounded-full border border-white/20 bg-[#111] flex items-center px-[4px] cursor-pointer hover:border-white/40 transition-colors duration-300"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 0.4 }}
+          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.96 }}
+          className="relative w-[48px] h-[25px] rounded-full flex items-center px-[3px] cursor-pointer"
+          style={{
+            border: '1px solid rgba(255,255,255,0.18)',
+            background: 'rgba(255,255,255,0.05)',
+            transition: 'border-color 0.3s ease, background 0.3s ease',
+          }}
+          onMouseEnter={(e) => {
+            const el = e.currentTarget as HTMLButtonElement;
+            el.style.borderColor = 'rgba(255,255,255,0.38)';
+            el.style.background = 'rgba(255,255,255,0.08)';
+          }}
+          onMouseLeave={(e) => {
+            const el = e.currentTarget as HTMLButtonElement;
+            el.style.borderColor = 'rgba(255,255,255,0.18)';
+            el.style.background = 'rgba(255,255,255,0.05)';
+          }}
         >
           <motion.div
-            className="w-[20px] h-[20px] rounded-full bg-white shadow"
-            animate={{ x: theme === 'light' ? 22 : 0 }}
+            className="w-[18px] h-[18px] rounded-full bg-white"
+            animate={{ x: theme === 'light' ? 21 : 0 }}
             transition={{ type: 'spring', stiffness: 500, damping: 32 }}
+            style={{ boxShadow: '0 1px 6px rgba(255,255,255,0.22)' }}
           />
-        </button>
+        </motion.button>
       </motion.nav>
 
       {/* ══════════════════════════════════════════════
@@ -172,141 +265,156 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
         <div className="relative w-full flex-1 flex flex-col justify-between">
 
           {/* ── TYPOGRAPHY + PORTRAIT STAGE ── */}
-          <div className="relative w-full" style={{ minHeight: 'clamp(380px, 75vh, 820px)' }}>
+          <div className="relative w-full" style={{ minHeight: 'clamp(340px, 68vh, 780px)' }}>
 
-            {/* ── Central bloom glow — behind both words, from the center ── */}
-            <div
-              aria-hidden="true"
-              className="absolute pointer-events-none select-none z-[1]"
-              style={{
-                top: '48%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                width: '70vw',
-                height: '40vh',
-                background: 'radial-gradient(ellipse 55% 60% at 50% 50%, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0.05) 35%, transparent 70%)',
-                filter: 'blur(18px)',
-              }}
-            />
+            {/* ── Central bloom glow removed — was creating gray band behind text ── */}
 
             {/* ── Layer 0: Giant name typography — asymmetric split (ROHIT 44% / SHARMA 56%) ── */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
+            {/* ROHIT slides from left, SHARMA from right — cinematic entrance */}
+            <div
               aria-hidden="true"
               className="absolute inset-x-0 flex items-center z-[2] pointer-events-none select-none"
-              style={{ top: '48%', transform: 'translateY(-50%)' }}
+              style={{ top: '52%', transform: 'translateY(-50%)' }}
             >
-              {/* ROHIT — 44% of width, pinned to left edge */}
-              <div style={{ width: '44%' }} className="flex justify-start items-center overflow-hidden pl-2 sm:pl-3 md:pl-4">
+              {/* ROHIT — slides from left */}
+              <motion.div
+                initial={{ opacity: 0, x: -70 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 1.1, delay: 0.38, ease: [0.16, 1, 0.3, 1] }}
+                style={{ width: '44%' }}
+                className="flex justify-start items-center overflow-hidden pl-2 sm:pl-3 md:pl-4"
+              >
                 <span
                   className="font-black uppercase leading-none text-white"
                   style={{
                     fontSize: 'clamp(2.2rem, 10.2vw, 11rem)',
-                    letterSpacing: '-0.03em',
+                    letterSpacing: '-0.034em',
                     fontFamily: "'Clash Display', sans-serif",
-                    lineHeight: 1,
-                    textShadow: '0 0 60px rgba(255,255,255,0.55), 0 0 120px rgba(255,255,255,0.25), 0 0 200px rgba(255,255,255,0.1)',
+                    lineHeight: 0.92,
+                    textShadow: '0 0 60px rgba(255,255,255,0.10), 0 0 120px rgba(255,255,255,0.04)',
                     display: 'block',
                     whiteSpace: 'nowrap',
-                  }}
+                    WebkitFontSmoothing: 'antialiased',
+                    MozOsxFontSmoothing: 'grayscale',
+                  } as React.CSSProperties}
                 >
                   ROHIT
                 </span>
-              </div>
+              </motion.div>
 
-              {/* SHARMA — 56% of width, pinned to right edge */}
-              <div style={{ width: '56%' }} className="flex justify-end items-center overflow-hidden pr-2 sm:pr-3 md:pr-4">
+              {/* SHARMA — slides from right */}
+              <motion.div
+                initial={{ opacity: 0, x: 70 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 1.1, delay: 0.46, ease: [0.16, 1, 0.3, 1] }}
+                style={{ width: '56%' }}
+                className="flex justify-end items-center overflow-hidden pr-2 sm:pr-3 md:pr-4"
+              >
                 <span
                   className="font-black uppercase leading-none text-white"
                   style={{
                     fontSize: 'clamp(2.2rem, 10.2vw, 11rem)',
-                    letterSpacing: '-0.03em',
+                    letterSpacing: '-0.034em',
                     fontFamily: "'Clash Display', sans-serif",
-                    lineHeight: 1,
-                    textShadow: '0 0 60px rgba(255,255,255,0.55), 0 0 120px rgba(255,255,255,0.25), 0 0 200px rgba(255,255,255,0.1)',
+                    lineHeight: 0.92,
+                    textShadow: '0 0 60px rgba(255,255,255,0.10), 0 0 120px rgba(255,255,255,0.04)',
                     display: 'block',
                     whiteSpace: 'nowrap',
-                  }}
+                    WebkitFontSmoothing: 'antialiased',
+                    MozOsxFontSmoothing: 'grayscale',
+                  } as React.CSSProperties}
                 >
                   SHARMA
                 </span>
-              </div>
-            </motion.div>
-
-            {/* ── Portrait halo glow — soft white bloom behind portrait ── */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 flex justify-center pointer-events-none z-[9]"
-              style={{
-                top: '15%',
-              }}
-            >
-              <div
-                style={{
-                  width: 'clamp(280px, 36vw, 520px)',
-                  height: '80%',
-                  background: 'radial-gradient(ellipse 60% 75% at 50% 50%, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 45%, transparent 70%)',
-                  filter: 'blur(28px)',
-                }}
-              />
+              </motion.div>
             </div>
+
+            {/* Portrait halo glow removed */}
 
             {/* ── Layer 10: Cinematic portrait — center, overlaps text ── */}
             <motion.div
               style={{ y: portraitY }}
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 34 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 1.5, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
               className="absolute inset-x-0 top-0 bottom-0 flex items-end justify-center z-10 pointer-events-none"
             >
-              <h1 className="sr-only">Rohit Sharma — AI Engineer & Full Stack Architect</h1>
-              <img
-                src="/rohit_nobg.png"
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = '/rohit.png';
-                }}
-                alt="Rohit Sharma"
-                loading="eager"
-                decoding="async"
-                className="object-contain object-bottom max-w-[85vw] sm:max-w-[68vw]"
+              <h1 className="sr-only">Rohit Sharma — AI Engineer &amp; Full Stack Architect</h1>
+              {/* Breathing container — very subtle 9s loop, imperceptible */}
+              <motion.div
+                animate={{ scale: [1, 1.008, 1] }}
+                transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut', repeatType: 'loop' }}
                 style={{
-                  height: 'clamp(360px, 80vh, 900px)',
-                  width: 'auto',
-                  filter: 'grayscale(100%) contrast(1.15) brightness(1.08)',
-                  marginBottom: '-2px',
-                  WebkitMaskImage: 'linear-gradient(to bottom, black 72%, transparent 98%)',
-                  maskImage: 'linear-gradient(to bottom, black 72%, transparent 98%)',
+                  filter: 'drop-shadow(0 28px 44px rgba(0,0,0,0.72)) drop-shadow(0 4px 10px rgba(0,0,0,0.40))',
+                  willChange: 'transform',
+                  transformOrigin: 'bottom center',
                 }}
-              />
+              >
+                <img
+                  src="/rohit_nobg.png"
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).src = '/rohit.png';
+                  }}
+                  alt="Rohit Sharma"
+                  loading="eager"
+                  decoding="async"
+                  className="object-contain object-bottom max-w-[85vw] sm:max-w-[68vw]"
+                  style={{
+                    height: 'clamp(360px, 80vh, 900px)',
+                    width: 'auto',
+                    filter: 'grayscale(100%) contrast(1.18) brightness(1.06)',
+                    marginBottom: '-2px',
+                    WebkitMaskImage: 'linear-gradient(to bottom, black 68%, rgba(0,0,0,0.55) 87%, transparent 100%)',
+                    maskImage: 'linear-gradient(to bottom, black 68%, rgba(0,0,0,0.55) 87%, transparent 100%)',
+                  }}
+                />
+              </motion.div>
             </motion.div>
 
-            {/* ── Layer 20: Left editorial copy (below ROHIT) ── */}
+            {/* ── Layer 20: Left editorial copy (below ROHIT) — improved size & spacing ── */}
             <motion.div
-              initial={{ opacity: 0, x: -20 }}
+              initial={{ opacity: 0, x: -24 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 1.2, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute bottom-4 sm:bottom-6 left-3 sm:left-4 md:left-8 lg:left-10 z-20 max-w-[190px] sm:max-w-[230px] md:max-w-[280px] pointer-events-none"
+              transition={{ duration: 1.0, delay: 0.68, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute bottom-5 sm:bottom-7 left-3 sm:left-4 md:left-8 lg:left-10 z-20 max-w-[210px] sm:max-w-[250px] md:max-w-[290px] pointer-events-none"
             >
-              <p className="text-[12px] sm:text-[13px] md:text-sm text-white font-medium leading-snug mb-0.5 sm:mb-1">
-                Building intelligent digital products
-              </p>
-              <p className="text-[12px] sm:text-[13px] md:text-sm text-white font-medium leading-snug">
+              <p
+                className="text-white font-medium"
+                style={{
+                  fontSize: 'clamp(13px, 1.35vw, 19px)',
+                  lineHeight: 1.60,
+                  letterSpacing: '0.010em',
+                  opacity: 0.80,
+                  fontFamily: "'Inter', sans-serif",
+                }}
+              >
+                Building intelligent digital products<br />
                 that solve real-world problems.
               </p>
             </motion.div>
 
-            {/* ── Layer 20: Right editorial copy (below SHARMA) ── */}
+            {/* ── Layer 20: Right editorial quote — intentionally anchored ── */}
             <motion.div
-              initial={{ opacity: 0, x: 20 }}
+              initial={{ opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 1.2, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute bottom-6 right-4 md:right-8 lg:right-10 z-20 text-right max-w-[200px] md:max-w-[240px] pointer-events-none hidden sm:block"
+              transition={{ duration: 1.0, delay: 0.76, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute bottom-7 right-4 md:right-8 lg:right-10 z-20 text-right max-w-[210px] md:max-w-[248px] pointer-events-none hidden sm:block"
             >
-              <p className="text-[12px] md:text-sm text-white/80 font-medium leading-snug">
-                I turn ideas into products —<br />
-                not just code.
+              {/* Thin editorial rule — anchors the quote visually */}
+              <div style={{ width: '100%', height: '1px', background: 'rgba(255,255,255,0.14)', marginBottom: '9px' }} />
+              <p
+                style={{
+                  fontSize: 'clamp(12px, 1.05vw, 15px)',
+                  lineHeight: 1.70,
+                  letterSpacing: '0.016em',
+                  color: 'rgba(255,255,255,0.58)',
+                  fontFamily: "'Inter', sans-serif",
+                  fontStyle: 'italic',
+                  fontWeight: 400,
+                }}
+              >
+                "I turn ideas into products —<br />
+                not just code."
               </p>
             </motion.div>
 
@@ -316,60 +424,103 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
               BOTTOM BAR — social icons left, CTA right (with clearance for floating AI button)
           ══════════════════════════════════════════════ */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.0, delay: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-30 flex items-center justify-between px-4 md:px-8 lg:px-10 pb-8 md:pb-10 pt-4 pr-16 md:pr-24"
+            transition={{ duration: 1.0, delay: 0.88, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-30 flex items-center justify-between px-4 md:px-8 lg:px-10 pb-8 md:pb-10 pt-3 pr-16 md:pr-24"
           >
-            {/* Social icons */}
-            <div className="flex items-center gap-3">
-              {/* GitHub */}
-              <a
-                href="https://github.com/rohit-sharma25"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub"
-                className="w-10 h-10 rounded-full flex items-center justify-center text-white/70 hover:text-white transition-all duration-300"
-                style={{ border: '1px solid rgba(255,255,255,0.35)', background: 'rgba(255,255,255,0.04)' }}
-              >
-                <svg className="w-[16px] h-[16px] fill-current" viewBox="0 0 24 24">
-                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-                </svg>
-              </a>
-
-              {/* LinkedIn */}
-              <a
-                href="https://linkedin.com/in/rohit-sharma25"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                className="w-10 h-10 rounded-full flex items-center justify-center text-white/70 hover:text-white transition-all duration-300"
-                style={{ border: '1px solid rgba(255,255,255,0.35)', background: 'rgba(255,255,255,0.04)' }}
-              >
-                <svg className="w-[16px] h-[16px] fill-current" viewBox="0 0 24 24">
-                  <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.262-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-                </svg>
-              </a>
-
-              {/* Email */}
-              <a
-                href="mailto:rohit.sharma.rnks@gmail.com"
-                aria-label="Email"
-                className="w-10 h-10 rounded-full flex items-center justify-center text-white/70 hover:text-white transition-all duration-300"
-                style={{ border: '1px solid rgba(255,255,255,0.35)', background: 'rgba(255,255,255,0.04)' }}
-              >
-                <Mail className="w-[16px] h-[16px]" />
-              </a>
+            {/* ── Social icons — premium fill-on-hover ── */}
+            <div className="flex items-center gap-2.5">
+              <SocialIcon href="https://github.com/rohit-sharma25" label="GitHub" delay={1.02}>
+                <GitHubIcon />
+              </SocialIcon>
+              <SocialIcon href="https://linkedin.com/in/rohit-sharma25" label="LinkedIn" delay={1.08}>
+                <LinkedInIcon />
+              </SocialIcon>
+              <SocialIcon href="mailto:rohit.sharma.rnks@gmail.com" label="Email" delay={1.14}>
+                <Mail className="w-[15px] h-[15px]" />
+              </SocialIcon>
             </div>
 
-            {/* Explore My Work CTA */}
-            <MagneticButton
-              className="group flex items-center gap-3 text-white text-[13px] md:text-sm font-medium tracking-wider hover:opacity-70 transition-opacity duration-300 cursor-pointer"
-              onClick={() => document.getElementById('product')?.scrollIntoView({ behavior: 'smooth' })}
+            {/* ── CTA button group — primary + secondary ── */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 1.0, ease: [0.16, 1, 0.3, 1] }}
+              className="flex items-center gap-3"
             >
-              <span>Explore My Work</span>
-              <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </MagneticButton>
+              {/* Secondary — Let's Build Together */}
+              <motion.button
+                onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+                onMouseEnter={() => setSecondaryHover(true)}
+                onMouseLeave={() => setSecondaryHover(false)}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                className="hidden sm:flex items-center gap-2 cursor-pointer"
+                style={{
+                  height: '46px',
+                  padding: '0 22px',
+                  borderRadius: '100px',
+                  border: secondaryHover ? '1px solid rgba(255,255,255,0.38)' : '1px solid rgba(255,255,255,0.20)',
+                  background: secondaryHover ? 'rgba(255,255,255,0.06)' : 'transparent',
+                  color: secondaryHover ? 'rgba(255,255,255,0.90)' : 'rgba(255,255,255,0.55)',
+                  fontSize: '12.5px',
+                  fontWeight: 500,
+                  letterSpacing: '0.055em',
+                  fontFamily: "'Inter', sans-serif",
+                  transition: 'background 0.28s ease, color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease',
+                  boxShadow: secondaryHover ? '0 4px 18px rgba(255,255,255,0.05)' : 'none',
+                  willChange: 'transform',
+                }}
+              >
+                Let's Build Together
+              </motion.button>
+
+              {/* Primary — Explore My Work */}
+              <motion.button
+                onClick={() => document.getElementById('product')?.scrollIntoView({ behavior: 'smooth' })}
+                onMouseEnter={() => setPrimaryHover(true)}
+                onMouseLeave={() => setPrimaryHover(false)}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                className="flex items-center gap-2.5 cursor-pointer"
+                style={{
+                  height: '46px',
+                  padding: '0 26px',
+                  borderRadius: '100px',
+                  background: 'rgba(255,255,255,0.96)',
+                  color: '#050505',
+                  fontSize: '12.5px',
+                  fontWeight: 600,
+                  letterSpacing: '0.05em',
+                  fontFamily: "'Inter', sans-serif",
+                  transition: 'background 0.28s ease, box-shadow 0.28s ease',
+                  boxShadow: primaryHover
+                    ? '0 6px 26px rgba(255,255,255,0.20), 0 2px 8px rgba(255,255,255,0.10)'
+                    : '0 2px 10px rgba(255,255,255,0.08)',
+                  willChange: 'transform',
+                  border: 'none',
+                }}
+              >
+                Explore My Work
+                <motion.span
+                  animate={{ x: primaryHover ? 2 : 0 }}
+                  transition={{ duration: 0.22, ease: 'easeOut' }}
+                  style={{ display: 'flex', alignItems: 'center' }}
+                >
+                  <ArrowUpRight
+                    style={{
+                      width: '14px',
+                      height: '14px',
+                      opacity: primaryHover ? 0.88 : 0.65,
+                      transition: 'opacity 0.28s ease',
+                    }}
+                  />
+                </motion.span>
+              </motion.button>
+            </motion.div>
           </motion.div>
 
         </div>

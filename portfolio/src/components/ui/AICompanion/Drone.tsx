@@ -19,19 +19,19 @@ export function Drone({ onClick, isHovered, onMouseEnter, onMouseLeave }: DroneP
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 200, damping: 20 }}
     >
-      {/* Outer Glow / Halo — Soft Gray */}
+      {/* Outer Glow / Halo — Subtle at rest, prominent on hover */}
       <motion.div
-        className="absolute inset-0 blur-2xl bg-white/25 rounded-full"
+        className="absolute inset-0 blur-2xl bg-white/20 rounded-full"
         animate={{
-          scale: isHovered ? 1.6 : [1, 1.3, 1],
-          opacity: isHovered ? 0.8 : [0.3, 0.6, 0.3],
+          scale: isHovered ? 1.6 : [1, 1.15, 1],
+          opacity: isHovered ? 0.65 : [0.12, 0.22, 0.12],
         }}
         transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
       />
       
       {/* Dark UI Blob with Pure White Core */}
       <motion.div
-        className="w-14 h-14 md:w-16 md:h-16 flex items-center justify-center relative overflow-hidden backdrop-blur-xl border border-white/40 shadow-[0_0_30px_rgba(255,255,255,0.35),inset_0_0_20px_rgba(255,255,255,0.3)] bg-[#0d0d0d]"
+        className={`w-14 h-14 md:w-16 md:h-16 flex items-center justify-center relative overflow-hidden backdrop-blur-xl border border-white/30 shadow-[0_0_16px_rgba(255,255,255,0.18),inset_0_0_12px_rgba(255,255,255,0.18)] bg-[#0d0d0d]`}
         animate={{
           scale: isHovered ? 1.15 : 1,
           borderRadius: [
