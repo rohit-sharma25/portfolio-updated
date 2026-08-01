@@ -163,7 +163,7 @@ export function FeaturedProductsCinematic() {
   });
 
   return (
-    <section ref={containerRef} className="relative bg-[var(--color-background)] pb-[10vh]">
+    <section id="product" ref={containerRef} className="relative bg-[var(--color-background)] pb-[10vh]">
       
       {/* Introduction Header */}
       <div className="py-32 px-6 max-w-7xl mx-auto text-center">

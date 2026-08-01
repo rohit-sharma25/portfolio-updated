@@ -434,7 +434,7 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
               <SocialIcon href="https://github.com/rohit-sharma25" label="GitHub" delay={1.02}>
                 <GitHubIcon />
               </SocialIcon>
-              <SocialIcon href="https://linkedin.com/in/rohit-sharma25" label="LinkedIn" delay={1.08}>
+              <SocialIcon href="https://www.linkedin.com/in/rohit-sharma225/" label="LinkedIn" delay={1.08}>
                 <LinkedInIcon />
               </SocialIcon>
               <SocialIcon href="mailto:rohit.sharma.rnks@gmail.com" label="Email" delay={1.14}>

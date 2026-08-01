@@ -5,6 +5,11 @@ import { SectionHeading } from '../ui/SectionHeading';
 import { PremiumCard } from '../ui/PremiumCard';
 import { JourneyModal } from '../ui/JourneyModal';
 
+// Only render document links when a real URL is provided (data uses '#' as placeholder)
+function isValidDocLink(url?: string) {
+  return !!url && url.trim() !== '' && url.trim() !== '#';
+}
+
 export function Timeline() {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -327,12 +332,12 @@ export function Timeline() {
 
             {/* Documents */}
             <div className="flex flex-wrap gap-3 pt-6 border-t border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)]">
-              {(selectedExperience.expanded as any).certificate && (
+              {isValidDocLink((selectedExperience.expanded as any).certificate) && (
                 <a href={(selectedExperience.expanded as any).certificate} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-[var(--color-primary)] text-white rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-[var(--color-primary)]/80 transition-colors">
                   <Award className="w-4 h-4" /> View Certificate
                 </a>
               )}
-              {(selectedExperience.expanded as any).offerLetter && (
+              {isValidDocLink((selectedExperience.expanded as any).offerLetter) && (
                 <a href={(selectedExperience.expanded as any).offerLetter} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-transparent border border-[var(--color-text-main)]/20 text-[var(--color-text-main)] rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-[var(--color-text-main)]/5 transition-colors">
                   <FileText className="w-4 h-4" /> View Offer Letter
                 </a>
