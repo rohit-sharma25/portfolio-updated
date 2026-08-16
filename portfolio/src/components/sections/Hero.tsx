@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { Mail, ArrowUpRight } from 'lucide-react';
+import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
+import { Mail, ArrowUpRight, Menu, X } from 'lucide-react';
 
 interface HeroProps {
   theme: 'dark' | 'light';
@@ -110,6 +110,14 @@ function FilmGrain() {
   );
 }
 
+// Shared nav links — used by the desktop bar and the mobile dropdown
+const NAV_ITEMS = [
+  { label: 'Home', href: '#home' },
+  { label: 'About', href: '#about' },
+  { label: 'Work', href: '#product' },
+  { label: 'Contact', href: '#contact' },
+];
+
 export function Hero({ theme, toggleTheme }: HeroProps) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const { scrollY } = useScroll();
@@ -135,6 +143,9 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
   // CTA hover states
   const [primaryHover, setPrimaryHover] = useState(false);
   const [secondaryHover, setSecondaryHover] = useState(false);
+
+  // Mobile nav menu
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
     <section
@@ -188,12 +199,7 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
 
         {/* Nav links — centered */}
         <div className="hidden md:flex items-center gap-8 lg:gap-12 text-[11.5px] lg:text-[12px] uppercase tracking-[0.20em] font-medium text-white/45">
-          {[
-            { label: 'Home', href: '#home' },
-            { label: 'About', href: '#about' },
-            { label: 'Work', href: '#product' },
-            { label: 'Contact', href: '#contact' },
-          ].map((item, i) => (
+          {NAV_ITEMS.map((item, i) => (
             <motion.a
               key={item.label}
               href={item.href}
@@ -213,8 +219,33 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
           ))}
         </div>
 
-        {/* Theme toggle — refined to feel like part of the nav */}
-        <motion.button
+        {/* Right controls — hamburger (mobile only) + theme toggle */}
+        <div className="flex items-center gap-2.5">
+          {/* Mobile hamburger */}
+          <motion.button
+            onClick={() => setMobileMenuOpen((o) => !o)}
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            whileTap={{ scale: 0.95 }}
+            className="md:hidden relative w-10 h-10 rounded-full flex items-center justify-center cursor-pointer"
+            style={{
+              border: '1px solid rgba(255,255,255,0.18)',
+              background: 'rgba(255,255,255,0.05)',
+              transition: 'border-color 0.3s ease, background 0.3s ease',
+            }}
+          >
+            {mobileMenuOpen ? (
+              <X className="w-5 h-5 text-white/70" />
+            ) : (
+              <Menu className="w-5 h-5 text-white/70" />
+            )}
+          </motion.button>
+
+          {/* Theme toggle — refined to feel like part of the nav */}
+          <motion.button
           onClick={toggleTheme}
           aria-label="Toggle theme"
           initial={{ opacity: 0 }}
@@ -246,6 +277,35 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
             style={{ boxShadow: '0 1px 6px rgba(255,255,255,0.22)' }}
           />
         </motion.button>
+        </div>
+
+        {/* Mobile dropdown menu */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute top-full left-0 right-0 md:hidden z-40 bg-black/95 backdrop-blur-xl border-b border-white/10"
+            >
+              <div className="flex flex-col px-6 py-3">
+                {NAV_ITEMS.map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center justify-between py-3.5 text-[12px] uppercase tracking-[0.20em] font-medium text-white/60 hover:text-white"
+                    style={{ fontFamily: "'Clash Display', sans-serif", transition: 'color 0.28s ease' }}
+                  >
+                    {item.label}
+                    <ArrowUpRight className="w-4 h-4 opacity-50" />
+                  </a>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.nav>
 
       {/* ══════════════════════════════════════════════
@@ -273,7 +333,7 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
             {/* ROHIT slides from left, SHARMA from right — cinematic entrance */}
             <div
               aria-hidden="true"
-              className="absolute inset-x-0 flex items-center z-[2] pointer-events-none select-none"
+              className="absolute inset-x-0 hidden md:flex items-center z-[2] pointer-events-none select-none"
               style={{ top: '52%', transform: 'translateY(-50%)' }}
             >
               {/* ROHIT — slides from left */}
@@ -285,9 +345,8 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
                 className="flex justify-start items-center overflow-hidden pl-2 sm:pl-3 md:pl-4"
               >
                 <span
-                  className="font-black uppercase leading-none text-white"
+                  className="font-black uppercase leading-none text-white text-[length:clamp(1.55rem,8vw,2.2rem)] md:text-[length:clamp(2.2rem,10.2vw,11rem)]"
                   style={{
-                    fontSize: 'clamp(2.2rem, 10.2vw, 11rem)',
                     letterSpacing: '-0.034em',
                     fontFamily: "'Clash Display', sans-serif",
                     lineHeight: 0.92,
@@ -311,9 +370,8 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
                 className="flex justify-end items-center overflow-hidden pr-2 sm:pr-3 md:pr-4"
               >
                 <span
-                  className="font-black uppercase leading-none text-white"
+                  className="font-black uppercase leading-none text-white text-[length:clamp(1.55rem,8vw,2.2rem)] md:text-[length:clamp(2.2rem,10.2vw,11rem)]"
                   style={{
-                    fontSize: 'clamp(2.2rem, 10.2vw, 11rem)',
                     letterSpacing: '-0.034em',
                     fontFamily: "'Clash Display', sans-serif",
                     lineHeight: 0.92,
@@ -337,7 +395,7 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
               initial={{ opacity: 0, y: 34 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.5, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute inset-x-0 top-0 bottom-0 flex items-end justify-center z-10 pointer-events-none"
+              className="absolute inset-x-0 top-0 bottom-0 flex items-start md:items-end justify-center z-10 pointer-events-none"
             >
               <h1 className="sr-only">Rohit Sharma — AI Engineer &amp; Full Stack Architect</h1>
               {/* Breathing container — very subtle 9s loop, imperceptible */}
@@ -358,9 +416,8 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
                   alt="Rohit Sharma"
                   loading="eager"
                   decoding="async"
-                  className="object-contain object-bottom max-w-[85vw] sm:max-w-[68vw]"
+                  className="object-contain object-bottom max-w-[94vw] sm:max-w-[68vw] h-[length:clamp(340px,66vh,900px)] md:h-[length:clamp(360px,80vh,900px)]"
                   style={{
-                    height: 'clamp(360px, 80vh, 900px)',
                     width: 'auto',
                     filter: 'grayscale(100%) contrast(1.18) brightness(1.06)',
                     marginBottom: '-2px',
@@ -376,7 +433,7 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
               initial={{ opacity: 0, x: -24 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 1.0, delay: 0.68, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute bottom-5 sm:bottom-7 left-3 sm:left-4 md:left-8 lg:left-10 z-20 max-w-[210px] sm:max-w-[250px] md:max-w-[290px] pointer-events-none"
+              className="absolute bottom-5 sm:bottom-7 left-3 sm:left-4 md:left-8 lg:left-10 z-20 max-w-[160px] sm:max-w-[250px] md:max-w-[290px] pointer-events-none"
             >
               <p
                 className="text-white font-medium"
@@ -427,7 +484,7 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.0, delay: 0.88, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-30 flex items-center justify-between px-4 md:px-8 lg:px-10 pb-8 md:pb-10 pt-3 pr-16 md:pr-24"
+            className="relative z-30 flex items-center justify-between px-4 md:px-8 lg:px-10 pb-8 md:pb-10 pt-3 pr-12 md:pr-24"
           >
             {/* ── Social icons — premium fill-on-hover ── */}
             <div className="flex items-center gap-2.5">
@@ -485,10 +542,9 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.97 }}
                 transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                className="flex items-center gap-2.5 cursor-pointer"
+                className="flex items-center justify-center gap-2.5 cursor-pointer w-[46px] sm:w-auto px-0 sm:px-[26px]"
                 style={{
                   height: '46px',
-                  padding: '0 26px',
                   borderRadius: '100px',
                   background: 'rgba(255,255,255,0.96)',
                   color: '#050505',
@@ -504,7 +560,7 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
                   border: 'none',
                 }}
               >
-                Explore My Work
+                <span className="hidden sm:inline">Explore My Work</span>
                 <motion.span
                   animate={{ x: primaryHover ? 2 : 0 }}
                   transition={{ duration: 0.22, ease: 'easeOut' }}
