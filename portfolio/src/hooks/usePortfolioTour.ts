@@ -17,7 +17,7 @@ const TOUR_STEPS: TourStep[] = [
   {
     id: 'impact',
     targetSelector: '[data-ai-context="impact"]',
-    message: "Here's the impact in numbers! 15+ projects built, 20+ technologies learned, and 500+ hours of continuous learning.",
+    message: "Here's the impact in numbers! 17+ projects built, 20+ technologies learned, and 500+ hours of continuous learning.",
     label: 'Impact',
   },
   {

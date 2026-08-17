@@ -148,7 +148,7 @@ export function Timeline() {
           viewport={{ once: true }}
           className="flex flex-wrap justify-center gap-4 md:gap-8 mt-12 mb-20"
         >
-          {['3 Internships', '3 Hackathons', '15+ Projects', 'AI & Full Stack Developer'].map((metric, idx) => (
+          {['3 Internships', '3 Hackathons', '17+ Projects', 'AI & Full Stack Developer'].map((metric, idx) => (
             <div key={idx} className="px-6 py-3 bg-[var(--color-background)]/50 border border-[var(--color-primary)]/20 rounded-full shadow-[0_0_15px_rgba(168,85,247,0.1)] backdrop-blur-sm">
               <span className="text-[var(--color-text-main)] font-semibold text-sm md:text-base font-heading">{metric}</span>
             </div>

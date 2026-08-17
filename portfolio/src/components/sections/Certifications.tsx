@@ -14,6 +14,11 @@ interface Certification {
   url: string;
 }
 
+// Only render the View button when a real, absolute URL is provided
+function isValidCertLink(url: string) {
+  return !!url && url.trim() !== '' && url.trim() !== '#' && /^https?:\/\//i.test(url);
+}
+
 const CERTIFICATIONS: Certification[] = [
   {
     id: 'cert-1',
@@ -45,7 +50,7 @@ const CERTIFICATIONS: Certification[] = [
     issuer: 'TechieHelp',
     category: 'Internships',
     date: 'August 2025',
-    url: 'images/certificate-techi.jpg'
+    url: 'https://drive.google.com/file/d/1chq6EzPkqUAk-4xyTCbHNTmMvgYHQ1m_/view?usp=sharing'
   },
   {
     id: 'cert-5',
@@ -66,10 +71,10 @@ const CERTIFICATIONS: Certification[] = [
   {
     id: 'cert-7',
     title: 'Generative AI',
-    issuer: 'Google Clouds',
+    issuer: 'Google Cloud',
     category: 'Courses & Certs',
     date: 'June 2025',
-    url: 'https://drive.google.com/file/d/1MkMq8n2t-dIXMKp2TDcKmeMa7s19cc7d/view?usp=sharing'
+    url: 'https://drive.google.com/file/d/1oJes43SiA_rawGPQp-cmhIf2mQLaIbx8/view?usp=sharing'
   },
   {
     id: 'cert-8',
@@ -190,14 +195,16 @@ export function Certifications() {
                     <span className="text-xs font-mono text-white/40 tracking-wider">
                       {cert.date}
                     </span>
-                    <a
-                      href={cert.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-4 py-2 bg-white text-black rounded-full text-xs font-medium hover:bg-white/90 transition-all duration-300"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" /> View
-                    </a>
+                    {isValidCertLink(cert.url) && (
+                      <a
+                        href={cert.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 px-4 py-2 bg-white text-black rounded-full text-xs font-medium hover:bg-white/90 transition-all duration-300"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" /> View
+                      </a>
+                    )}
                   </div>
 
                 </div>

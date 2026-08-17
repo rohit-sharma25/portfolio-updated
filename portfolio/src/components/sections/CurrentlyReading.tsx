@@ -130,7 +130,7 @@ export function CurrentlyReading() {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="text-center text-sm text-[var(--color-text-muted)] opacity-50 mt-12 font-mono"
         >
-          "The only way to do great work is to love what you learn." — continuous improvement
+          "The only way to do great work is to love what you do." — continuous improvement
         </motion.p>
       </div>
     </section>

@@ -54,7 +54,7 @@ export function FeaturedProduct() {
 
             {/* Hover Reveal Links */}
             <div className="absolute inset-0 bg-[rgba(0,0,0,0.6)] backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center gap-6">
-              <a href="https://autofixnow.onrender.com/login" className="w-14 h-14 rounded-full bg-white text-black flex items-center justify-center hover:scale-110 transition-transform">
+              <a href="https://autofixnow.onrender.com" className="w-14 h-14 rounded-full bg-white text-black flex items-center justify-center hover:scale-110 transition-transform">
                 <ExternalLink className="w-6 h-6" />
               </a>
               <a href="https://github.com/rohit-sharma25/AutoFixNow" className="w-14 h-14 rounded-full bg-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] border border-[color-mix(in_srgb,var(--color-text-main)_20%,transparent)] text-[var(--color-text-main)] flex items-center justify-center hover:bg-[color-mix(in_srgb,var(--color-text-main)_20%,transparent)] transition-colors">

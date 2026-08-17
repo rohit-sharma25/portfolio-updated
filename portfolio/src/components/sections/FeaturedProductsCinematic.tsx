@@ -13,7 +13,7 @@ const PROJECTS_DATA: CinematicProject[] = [
     badge: 'Featured',
     problem: 'Vehicle breakdowns create immense stress, and finding immediate reliable help is often a fragmented, slow process.',
     imageUrl: '/AutoFixNow.png',
-    liveUrl: 'https://autofixnow.onrender.com/login',
+    liveUrl: 'https://autofixnow.onrender.com',
     githubUrl: 'https://github.com/rohit-sharma25/AutoFixNow',
     bgGradient: 'rgba(255, 255, 255, 0.04)',
     metrics: [
@@ -45,7 +45,7 @@ const PROJECTS_DATA: CinematicProject[] = [
     problem: 'Healthcare data is siloed, and medical professionals spend too much time navigating disparate systems instead of focusing on patient care.',
     imageUrl: '/medi-1.png',
     liveUrl: 'https://medi-ai-os.vercel.app/',
-    githubUrl: 'https://github.com/rohit-sharma25',
+    githubUrl: 'https://github.com/rohit-sharma25/MediAI-OS',
     bgGradient: 'rgba(255, 255, 255, 0.04)',
     metrics: [
       { label: 'Role', value: 'AI Engineer' },
@@ -75,7 +75,7 @@ const PROJECTS_DATA: CinematicProject[] = [
     problem: 'Patients in large hospitals often feel lost navigating departments, understanding prescriptions, and managing appointments.',
     imageUrl: '/sahayak.png',
     liveUrl: 'https://aiimshospitalquery-bot-production.up.railway.app/',
-    githubUrl: 'https://github.com/rohit-sharma25',
+    githubUrl: 'https://github.com/rohit-sharma25/AIIMS_Hospital_Query-bot',
     bgGradient: 'rgba(255, 255, 255, 0.04)',
     metrics: [
       { label: 'Role', value: 'Lead Developer' },
@@ -132,7 +132,7 @@ const PROJECTS_DATA: CinematicProject[] = [
     problem: 'Manual expense tracking is tedious, leading to abandoned budgets and poor financial visibility.',
     imageUrl: '/expensifer.png',
     liveUrl: 'https://expensifier-ashy.vercel.app/',
-    githubUrl: 'https://github.com/rohit-sharma25',
+    githubUrl: 'https://github.com/rohit-sharma25/Expensifier',
     bgGradient: 'rgba(255, 255, 255, 0.04)',
     metrics: [
       { label: 'Role', value: 'Full Stack Dev' },

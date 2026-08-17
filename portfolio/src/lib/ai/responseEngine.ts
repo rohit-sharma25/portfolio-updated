@@ -90,7 +90,7 @@ export class ResponseEngine {
         lowerQuery.includes('about you') || lowerQuery === 'who are you' ||
         lowerQuery === 'what do you do') {
       return {
-        text: `${knowledgeBase.personalInfo.about} Rohit wears multiple hats: ${knowledgeBase.personalInfo.positioning.join(', ')}. He has shipped 12+ projects, led teams in 3 hackathons, and completed 3 internships across web development, AI, and generative AI research.`,
+        text: `${knowledgeBase.personalInfo.about} Rohit wears multiple hats: ${knowledgeBase.personalInfo.positioning.join(', ')}. He has shipped 17+ projects, led teams in 3 hackathons, and completed 3 internships across web development, AI, and generative AI research.`,
         actions: [
           { type: 'download_resume', label: 'Download Resume', url: '/resume.pdf' },
           { type: 'view_project', label: 'View Projects', url: '#projects' }
@@ -103,8 +103,8 @@ export class ResponseEngine {
       return {
         text: "AutoFixNow was pitched during the Sabka AI Hackathon. Rohit served as Team Leader, leading product planning and the final presentation. It was his first major full-stack AI project — a platform that diagnoses and fixes car issues using AI.",
         actions: [
-          { type: 'view_case_study', label: 'View Case Study', url: '/case-studies/autofixnow' },
-          { type: 'view_project', label: 'See in Portfolio', url: '#autofixnow' }
+          { type: 'view_case_study', label: 'View Case Study', url: '#product' },
+          { type: 'view_project', label: 'See in Portfolio', url: '#product' }
         ]
       };
     }
@@ -210,7 +210,7 @@ export class ResponseEngine {
 
     if (lowerQuery.includes('project') && (lowerQuery.includes('all') || lowerQuery.includes('list') || lowerQuery.includes('show'))) {
       return {
-        text: `Rohit has built ${knowledgeBase.projects.length} projects across AI, Full Stack, and Frontend categories. Notable ones include AutoFixNow, MediAI OS, SAHAYAK, Expensifer, EDITH, and the Doom 3D Experience.`,
+        text: `Rohit has built 17+ projects across AI, Full Stack, and Frontend categories. Notable ones include AutoFixNow, MediAI OS, SAHAYAK, Expensifer, EDITH, and the Doom 3D Experience.`,
         actions: [
           { type: 'view_project', label: 'View All Projects', url: '#projects' },
           { type: 'open_github', label: 'GitHub Profile', url: 'https://github.com/rohit-sharma25' }
@@ -232,7 +232,7 @@ export class ResponseEngine {
       return {
         text: "Sabka AI (AI for Inclusion Hackathon) is where Rohit pitched AutoFixNow. As Team Leader, he drove product planning, design, and the final pitch. The experience shaped his product-building philosophy.",
         actions: [
-          { type: 'view_project', label: 'View AutoFixNow', url: '#autofixnow' }
+          { type: 'view_project', label: 'View AutoFixNow', url: '#product' }
         ]
       };
     }
@@ -435,10 +435,10 @@ export class ResponseEngine {
     if (lowerQuery.includes('experience') || lowerQuery.includes('background') || lowerQuery.includes('journey') ||
         lowerQuery.includes('career') || lowerQuery.includes('timeline')) {
       return {
-        text: "Rohit's journey spans:\n\n• **3 Internships** — Web Dev (TechieHelp), AI (Enginow), Generative AI Research (SIN Education)\n• **3 Hackathons** — Led teams at Sabka AI, SUNHACKS-2K25, and RECKON 2026\n• **12+ Projects** — Across AI, Full Stack, Frontend, and Product Design\n• **Continuous Learning** — Certifications from Microsoft, Google Cloud, IIT Jodhpur, and more",
+        text: "Rohit's journey spans:\n\n• **3 Internships** — Web Dev (TechieHelp), AI (Enginow), Generative AI Research (SIN Education)\n• **3 Hackathons** — Led teams at Sabka AI, SUNHACKS-2K25, and RECKON 2026\n• **17+ Projects** — Across AI, Full Stack, Frontend, and Product Design\n• **Continuous Learning** — Certifications from Microsoft, Google Cloud, IIT Jodhpur, and more",
         actions: [
           { type: 'download_resume', label: 'Download Resume', url: '/resume.pdf' },
-          { type: 'view_project', label: 'View Timeline', url: '#experience' }
+          { type: 'view_project', label: 'View Timeline', url: '#timeline' }
         ]
       };
     }
@@ -448,7 +448,7 @@ export class ResponseEngine {
       return {
         text: "Rohit has in-depth case studies for his flagship projects like AutoFixNow and MediAI OS. These walk through the problem, approach, architecture, and results.",
         actions: [
-          { type: 'view_case_study', label: 'View Case Studies', url: '/case-studies/autofixnow' },
+          { type: 'view_case_study', label: 'View Case Studies', url: '#product' },
           { type: 'view_project', label: 'View Projects', url: '#projects' }
         ]
       };
@@ -460,7 +460,7 @@ export class ResponseEngine {
       return {
         text: "I'd love to give you a tour! Click the 'Take Portfolio Tour' button at the bottom-left of the screen, and I'll guide you through each section of Rohit's journey — from the hero to the contact form.",
         actions: [
-          { type: 'view_project', label: 'Start Exploring', url: '#hero' }
+          { type: 'view_project', label: 'Start Exploring', url: '#home' }
         ]
       };
     }
@@ -487,16 +487,6 @@ export class ResponseEngine {
       };
     }
 
-    // ── 20. TESTIMONIALS ──────────────────────────────────────────
-    if (lowerQuery.includes('testimonial') || lowerQuery.includes('recommendation') || lowerQuery.includes('what others say') ||
-        lowerQuery.includes('feedback') || lowerQuery.includes('review')) {
-      return {
-        text: "Rohit has received strong recognition from peers and mentors — including being named 3rd Best Intern of the Month at TechieHelp. The Testimonials section on this portfolio captures what collaborators and mentors have said about working with him.",
-        actions: [
-          { type: 'view_project', label: 'View Testimonials', url: '#testimonials' }
-        ]
-      };
-    }
 
     // ── 21. CONTACT ───────────────────────────────────────────────
     if (lowerQuery.includes('contact') || lowerQuery.includes('email') || lowerQuery.includes('get in touch') ||
@@ -557,7 +547,7 @@ export class ResponseEngine {
       return {
         text: "Rohit specializes in AI Engineering — building intelligent systems that solve real problems. His AI work includes RAG pipelines, NLP applications, computer vision, voice assistants (EDITH), and AI agents. He's particularly focused on making AI accessible and practical.",
         actions: [
-          { type: 'view_project', label: 'View AI Engineering Section', url: '#ai_engineering' }
+          { type: 'view_project', label: 'View AI Engineering Section', url: '#capabilities' }
         ]
       };
     }
@@ -620,7 +610,7 @@ export class ResponseEngine {
       return {
         text: "Beyond code, Rohit is passionate about product thinking, design, and continuous learning. He loves participating in hackathons, exploring new AI research, and building things that make a real impact. This portfolio itself is a labor of love — every detail was carefully crafted.",
         actions: [
-          { type: 'view_project', label: 'Explore the Portfolio', url: '#hero' }
+          { type: 'view_project', label: 'Explore the Portfolio', url: '#home' }
         ]
       };
     }
@@ -652,7 +642,7 @@ export class ResponseEngine {
         return {
           text: "AutoFixNow was pitched during the Sabka AI Hackathon. Rohit served as Team Leader, leading product planning and the final presentation. It was his first major full-stack project.",
           actions: [
-            { type: 'view_project', label: 'View AutoFixNow', url: '#autofixnow' }
+            { type: 'view_project', label: 'View AutoFixNow', url: '#product' }
           ]
         };
       case 'hero':
@@ -679,7 +669,7 @@ export class ResponseEngine {
         };
       case 'projects':
         return {
-          text: "Rohit has shipped 12+ projects across AI, full stack, and frontend. Each one was an experiment in product design, technical architecture, and user experience.",
+          text: "Rohit has shipped 17+ projects across AI, full stack, and frontend. Each one was an experiment in product design, technical architecture, and user experience.",
           actions: [
             { type: 'open_github', label: 'GitHub Profile', url: 'https://github.com/rohit-sharma25' }
           ]

@@ -32,7 +32,7 @@ function Counter({ end, suffix = '', duration = 2 }: { end: number, suffix?: str
 
 export function FeaturedImpact() {
   const stats = [
-    { label: 'Projects Built', value: 15, suffix: '+' },
+    { label: 'Projects Built', value: 17, suffix: '+' },
     { label: 'Technologies Learned', value: 20, suffix: '+' },
     { label: 'AI Systems Developed', value: 5, suffix: '+' },
     { label: 'Continuous Learning Hours', value: 500, suffix: '+' },
