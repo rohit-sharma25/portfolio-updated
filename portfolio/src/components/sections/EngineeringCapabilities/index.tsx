@@ -15,22 +15,22 @@ export function EngineeringCapabilities() {
       <div className="container max-w-7xl mx-auto px-6">
         
         {/* Header & Toggle */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8">
+        <div className="flex flex-col items-center text-center mb-16 gap-6">
           <div>
             <h2 className="text-4xl md:text-5xl font-bold font-heading mb-4 text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-primary)] to-[#22D3EE]">
               Engineering Capabilities
             </h2>
-            <p className="text-[var(--color-text-muted)] text-lg md:text-xl max-w-2xl">
+            <p className="text-[var(--color-text-muted)] text-lg md:text-xl max-w-2xl mx-auto">
               How I transform ideas into intelligent digital products.
             </p>
           </div>
 
           {/* Premium Toggle */}
-          <div className="flex items-center p-1.5 rounded-2xl bg-[color-mix(in_srgb,var(--color-text-main)_3%,transparent)] border border-[color-mix(in_srgb,var(--color-text-main)_5%,transparent)] shrink-0 relative w-fit">
+          <div className="flex items-center p-1.5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shrink-0 relative w-fit">
             <button
               onClick={() => setActiveView('dashboard')}
               className={`relative z-10 flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                activeView === 'dashboard' ? 'text-black font-semibold' : 'text-white/60 hover:text-white'
+                activeView === 'dashboard' ? 'text-[var(--color-background)] font-semibold' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-main)]'
               }`}
             >
               <Layers className="w-4 h-4" />
@@ -39,7 +39,7 @@ export function EngineeringCapabilities() {
             <button
               onClick={() => setActiveView('skills')}
               className={`relative z-10 flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                activeView === 'skills' ? 'text-black font-semibold' : 'text-white/60 hover:text-white'
+                activeView === 'skills' ? 'text-[var(--color-background)] font-semibold' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-main)]'
               }`}
             >
               <Terminal className="w-4 h-4" />
@@ -48,7 +48,7 @@ export function EngineeringCapabilities() {
             
             {/* Animated Pill Background */}
             <div 
-              className={`absolute top-1.5 bottom-1.5 rounded-xl bg-white shadow-[0_4px_20px_rgba(255,255,255,0.2)] transition-all duration-300 ease-out z-0`}
+              className={`absolute top-1.5 bottom-1.5 rounded-xl bg-[var(--color-primary)] shadow-[0_4px_20px_rgba(0,0,0,0.1)] transition-all duration-300 ease-out z-0`}
               style={{
                 left: activeView === 'dashboard' ? '6px' : 'calc(50% + 3px)',
                 width: 'calc(50% - 9px)'

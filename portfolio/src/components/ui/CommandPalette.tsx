@@ -75,7 +75,7 @@ export function CommandPalette({ isOpen, setIsOpen }: CommandPaletteProps) {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[200] flex items-start justify-center pt-[16vh] px-4">
+        <div className="fixed inset-0 z-[200] flex items-start justify-center pt-[16vh] px-4" role="dialog" aria-modal="true" aria-label="Command palette">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -94,20 +94,21 @@ export function CommandPalette({ isOpen, setIsOpen }: CommandPaletteProps) {
             transition={{ type: 'spring', damping: 30, stiffness: 380 }}
             className="relative w-full max-w-[560px] overflow-hidden rounded-2xl shadow-2xl"
             style={{
-              background: 'rgba(13,13,16,0.96)',
-              border: '1px solid rgba(255,255,255,0.1)',
-              boxShadow: '0 32px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.04) inset',
+              background: 'var(--color-surface)',
+              border: '1px solid var(--color-border)',
+              boxShadow: '0 32px 80px rgba(0,0,0,0.3)',
             }}
           >
             {/* Search Input */}
             <div className="flex items-center gap-3 px-5 py-4 border-b" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
-              <Search className="w-5 h-5 text-[color-mix(in_srgb,var(--color-text-main)_30%,transparent)] shrink-0" />
+              <Search className="w-5 h-5 text-[var(--color-text-muted)] shrink-0" />
               <input
                 ref={inputRef}
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder="Search or jump to…"
-                className="flex-1 bg-transparent text-[var(--color-text-main)] placeholder-[color-mix(in_srgb,var(--color-text-main)_25%,transparent)] outline-none text-[15px] font-body"
+                aria-label="Search navigation"
+                className="flex-1 bg-transparent text-[var(--color-text-main)] placeholder-[var(--color-text-muted)] outline-none text-[15px] font-body"
               />
               <div className="flex items-center gap-1.5 shrink-0">
                 <kbd className="px-2 py-1 rounded-md text-[10px] font-mono text-[color-mix(in_srgb,var(--color-text-main)_30%,transparent)] border" style={{ background: 'color-mix(in srgb, var(--color-text-main) 5%, transparent)', borderColor: 'color-mix(in srgb, var(--color-text-main) 8%, transparent)' }}>ESC</kbd>

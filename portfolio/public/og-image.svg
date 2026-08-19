@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#050505"/>
+  
+  <!-- Subtle grid texture -->
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  
+  <!-- Top accent line -->
+  <rect x="80" y="80" width="60" height="2" fill="rgba(255,255,255,0.4)"/>
+  
+  <!-- Name -->
+  <text x="80" y="160" font-family="system-ui, -apple-system, sans-serif" font-size="72" font-weight="800" fill="white" letter-spacing="-2">ROHIT SHARMA</text>
+  
+  <!-- Subtitle -->
+  <text x="80" y="210" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="400" fill="rgba(255,255,255,0.5)" letter-spacing="0.5">Computer Science Student | AI &amp; Technology</text>
+  
+  <!-- Description -->
+  <text x="80" y="280" font-family="system-ui, -apple-system, sans-serif" font-size="18" fill="rgba(255,255,255,0.35)" letter-spacing="0.3">
+    <tspan x="80" dy="0">Building AI-powered products and real-world software.</tspan>
+    <tspan x="80" dy="28">Exploring intelligent systems, full-stack development,</tspan>
+    <tspan x="80" dy="28">and freelance work at ASTRA.</tspan>
+  </text>
+  
+  <!-- Bottom bar -->
+  <rect x="80" y="520" width="1040" height="1" fill="rgba(255,255,255,0.1)"/>
+  
+  <!-- URL -->
+  <text x="80" y="560" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="rgba(255,255,255,0.3)" letter-spacing="1.5" text-transform="uppercase">rohit-sharma.dev</text>
+  
+  <!-- Right side decorative element -->
+  <rect x="1000" y="120" width="120" height="120" rx="8" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <text x="1060" y="195" font-family="system-ui, -apple-system, sans-serif" font-size="48" font-weight="700" fill="rgba(255,255,255,0.15)" text-anchor="middle">RS</text>
+</svg>

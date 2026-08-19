@@ -17,6 +17,31 @@ export interface AIResponse {
   actions?: ContextAction[];
 }
 
+// ── Helper: find project by keyword match ──────────────────
+function findProject(query: string) {
+  return knowledgeBase.projects.find(p =>
+    query.includes(p.id) ||
+    query.includes(p.name.toLowerCase()) ||
+    p.name.toLowerCase().split(' ').some(word => query.includes(word.toLowerCase()))
+  );
+}
+
+// ── Helper: find hackathon by keyword match ────────────────
+function findHackathon(query: string) {
+  return knowledgeBase.hackathons.find(h =>
+    query.includes(h.name.toLowerCase()) ||
+    query.includes(h.project.toLowerCase())
+  );
+}
+
+// ── Helper: find internship by keyword match ───────────────
+function findInternship(query: string) {
+  return knowledgeBase.internships.find(i =>
+    query.includes(i.company.toLowerCase()) ||
+    query.includes(i.company.split(' ')[0].toLowerCase())
+  );
+}
+
 export class ResponseEngine {
   private provider: AIProvider;
 
@@ -34,12 +59,10 @@ export class ResponseEngine {
     }
 
     if (this.provider === 'gemini') {
-      // Future integration
       return { text: "Gemini integration coming soon." };
     }
 
     if (this.provider === 'openai') {
-      // Future integration
       return { text: "OpenAI integration coming soon." };
     }
 
@@ -50,7 +73,7 @@ export class ResponseEngine {
           return { text: groqResponse.text };
         }
       } catch (error) {
-        console.warn("Groq API failed or key missing. Falling back to static engine.", error);
+        console.warn("Groq API failed. Falling back to static engine.", error);
         return this.getStaticResponse(query, currentContext);
       }
     }
@@ -60,11 +83,11 @@ export class ResponseEngine {
 
   private async getStaticResponse(query: string, currentContext?: string): Promise<AIResponse> {
     const lowerQuery = query.toLowerCase().trim();
+    const { persona, internships, hackathons, projects, skills, certifications, currentlyLearning, buildPhilosophy, social } = knowledgeBase;
 
     // ── 1. GREETINGS ──────────────────────────────────────────────
-    if (/^(hi|hey|hello|howdy|yo|sup|what's up|hey there|good morning|good evening|good afternoon|greetings)([.!\s]|$)/i.test(lowerQuery)) {
+    if (/^(hi|hey|hello|howdy|yo|sup|what's up|hey there|good morning|good evening|good afternoon|greetings)([.!\\s]|$)/i.test(lowerQuery)) {
       if (currentContext) {
-        // Route to contextual answer if we have context
         const ctxResponse = this.getContextualResponse(currentContext);
         if (ctxResponse) return ctxResponse;
       }
@@ -72,7 +95,7 @@ export class ResponseEngine {
         text: `Hey there! 👋 I'm R.AI, Rohit's digital twin. I can tell you all about his projects, internships, hackathons, and more. What would you like to explore?`,
         actions: [
           { type: 'view_project', label: 'View Projects', url: '#projects' },
-          { type: 'download_resume', label: 'Download Resume', url: '/resume.pdf' },
+          { type: 'download_resume', label: 'Download Resume', url: social.resume },
           { type: 'contact', label: 'Contact Rohit', url: '#contact' }
         ]
       };
@@ -88,207 +111,92 @@ export class ResponseEngine {
     if (lowerQuery.includes('who is rohit') || lowerQuery.includes('tell me about yourself') ||
         lowerQuery.includes('introduce yourself') || lowerQuery.includes('about rohit') ||
         lowerQuery.includes('about you') || lowerQuery === 'who are you' ||
-        lowerQuery === 'what do you do') {
+        lowerQuery === 'what do you do' || lowerQuery.includes('what does rohit study')) {
       return {
-        text: `${knowledgeBase.personalInfo.about} Rohit wears multiple hats: ${knowledgeBase.personalInfo.positioning.join(', ')}. He has shipped 17+ projects, led teams in 3 hackathons, and completed 3 internships across web development, AI, and generative AI research.`,
+        text: `${persona.about} He has shipped ${projects.length}+ projects, led teams in ${hackathons.length} hackathons, and completed ${internships.length} internships across web development, AI, and generative AI research.`,
         actions: [
-          { type: 'download_resume', label: 'Download Resume', url: '/resume.pdf' },
+          { type: 'download_resume', label: 'Download Resume', url: social.resume },
           { type: 'view_project', label: 'View Projects', url: '#projects' }
         ]
       };
     }
 
-    // ── 4. SPECIFIC PROJECTS ──────────────────────────────────────
-    if (lowerQuery.includes('autofixnow') || lowerQuery === 'autofixnow') {
-      return {
-        text: "AutoFixNow was pitched during the Sabka AI Hackathon. Rohit served as Team Leader, leading product planning and the final presentation. It was his first major full-stack AI project — a platform that diagnoses and fixes car issues using AI.",
-        actions: [
-          { type: 'view_case_study', label: 'View Case Study', url: '#product' },
-          { type: 'view_project', label: 'See in Portfolio', url: '#product' }
-        ]
-      };
+    // ── 4. PERSONAL RESUME (must run before findProject to avoid matching "AI Resume Screening") ──
+    if (lowerQuery.includes('resume') || lowerQuery.includes('cv') || lowerQuery.includes('curriculum')) {
+      // Check if the user is specifically asking about the AI Resume Screening *project*
+      const isProjectQuery = lowerQuery.includes('screening') || lowerQuery.includes('ranking') ||
+        lowerQuery.includes('system') || lowerQuery.includes('ai resume') || lowerQuery.includes('project');
+      
+      if (!isProjectQuery) {
+        // User wants Rohit's personal resume, not the project
+        return {
+          text: "You can download Rohit's latest resume below. It covers his experience, projects, skills, certifications, and education in detail.",
+          actions: [{ type: 'download_resume', label: 'Download Resume', url: social.resume }]
+        };
+      }
+      // If it IS a project query, fall through to findProject below
     }
 
-    if (lowerQuery.includes('mediaios') || lowerQuery.includes('mediai') || lowerQuery.includes('medi ai') || lowerQuery.includes('medi_ai') || lowerQuery === 'mediai') {
+    // ── 5. SPECIFIC PROJECTS ──────────────────────────────────────
+    const matchedProject = findProject(lowerQuery);
+    if (matchedProject) {
       return {
-        text: "MediAI OS is an AI-powered operating system concept for healthcare. It integrates patient data, diagnostic tools, and intelligent assistance into a unified interface. Built with FastAPI, RAG pipelines, and modern frontend technologies.",
+        text: `${matchedProject.name} is ${matchedProject.description} Built with ${matchedProject.technologies.join(', ')}.${matchedProject.github ? ` The source code is available on GitHub.` : ''}`,
         actions: [
-          { type: 'view_project', label: 'View MediAI OS', url: '#projects' }
-        ]
-      };
-    }
-
-    if (lowerQuery.includes('sahayak')) {
-      return {
-        text: "SAHAYAK is an AI assistant designed for accessibility and inclusion. It uses Firebase for real-time data, NLP for intent recognition, and FastAPI for backend services. The focus is on making AI useful for everyday tasks.",
-        actions: [
-          { type: 'view_project', label: 'View SAHAYAK', url: '#projects' }
-        ]
-      };
-    }
-
-    if (lowerQuery.includes('interactive learning') || lowerQuery.includes('learning platform')) {
-      return {
-        text: "Interactive Learning Platform is a full-stack educational tool built with PyTorch research insights applied to adaptive learning. It demonstrates Rohit's ability to bridge AI research with practical EdTech applications.",
-        actions: [
-          { type: 'view_project', label: 'View Project', url: '#projects' }
-        ]
-      };
-    }
-
-    if (lowerQuery.includes('faceinsight') || lowerQuery.includes('face insight') || lowerQuery.includes('face')) {
-      return {
-        text: "FaceInsight is a computer vision project that performs facial analysis — detecting features, expressions, and attributes. Built with TensorFlow and OpenCV-style pipelines, it was part of Rohit's AI internship work.",
-        actions: [
-          { type: 'view_project', label: 'View FaceInsight', url: '#projects' }
-        ]
-      };
-    }
-
-    if (lowerQuery.includes('emotion analyzer') || lowerQuery.includes('emotion') && (lowerQuery.includes('analyze') || lowerQuery.includes('detect'))) {
-      return {
-        text: "Emotion Analyzer uses NLP and TensorFlow to detect sentiment and emotional tone from text. It's a demonstration of how Rohit applies machine learning to human-centric problems.",
-        actions: [
-          { type: 'view_project', label: 'View Project', url: '#projects' }
-        ]
-      };
-    }
-
-    if (lowerQuery.includes('resume screening') || (lowerQuery.includes('ai resume'))) {
-      return {
-        text: "AI Resume Screening is an automated system that parses, analyzes, and scores resumes using ML classification techniques. Built with Python and deployed with automation pipelines.",
-        actions: [
-          { type: 'view_project', label: 'View Project', url: '#projects' }
-        ]
-      };
-    }
-
-    if (lowerQuery.includes('edith')) {
-      return {
-        text: "EDITH (Enhanced Digital Intelligence & Task Handler) is a virtual AI assistant that supports voice commands, task automation, and Gemini API integration. Think of it as an AI butler for daily productivity.",
-        actions: [
-          { type: 'view_project', label: 'View EDITH', url: '#projects' }
-        ]
-      };
-    }
-
-    if (lowerQuery.includes('lumina') && (lowerQuery.includes('ai') || lowerQuery.includes('lumina'))) {
-      return {
-        text: "Lumina AI is an intelligent lighting or AI concept project — Rohit's exploration into combining AI with ambient interaction design.",
-        actions: [
-          { type: 'view_project', label: 'View Project', url: '#projects' }
-        ]
-      };
-    }
-
-    if (lowerQuery.includes('doom') || lowerQuery.includes('doom 3d') || lowerQuery.includes('3d experience')) {
-      return {
-        text: "Doom 3D Experience is a creative frontend project that recreates the classic Doom aesthetic in 3D using modern web technologies (React, Three.js-style rendering). A showcase of Rohit's creative frontend skills.",
-        actions: [
-          { type: 'view_project', label: 'View Doom 3D', url: '#projects' }
-        ]
-      };
-    }
-
-    if (lowerQuery.includes('expensifer')) {
-      return {
-        text: "Expensifer is a full-stack expense tracking application built during the RECKON 2026 hackathon. Rohit led the team, architecting the MongoDB + Express + React stack. It simplifies splitting and tracking shared expenses.",
-        actions: [
-          { type: 'view_project', label: 'View Expensifer', url: '#projects' }
-        ]
-      };
-    }
-
-    if (lowerQuery.includes('tcp10')) {
-      return {
-        text: "TCP10 is Rohit's project from SUNHACKS-2K25, where he served as Team Leader. It's a full-stack application that demonstrates his ability to deliver under hackathon time constraints.",
-        actions: [
-          { type: 'view_project', label: 'View TCP10', url: '#projects' }
+          ...(matchedProject.hasCaseStudy ? [{ type: 'view_case_study' as const, label: 'View Case Study', url: '#product' }] : []),
+          { type: 'view_project', label: 'View in Portfolio', url: '#projects' },
+          ...(matchedProject.github && matchedProject.github !== '#' ? [{ type: 'open_github' as const, label: 'View Code', url: matchedProject.github }] : []),
         ]
       };
     }
 
     if (lowerQuery.includes('project') && (lowerQuery.includes('all') || lowerQuery.includes('list') || lowerQuery.includes('show'))) {
       return {
-        text: `Rohit has built 17+ projects across AI, Full Stack, and Frontend categories. Notable ones include AutoFixNow, MediAI OS, SAHAYAK, Expensifer, EDITH, and the Doom 3D Experience.`,
+        text: `Rohit has built ${projects.length}+ projects across AI, Full Stack, and Frontend categories. Notable ones include ${projects.slice(0, 4).map(p => p.name).join(', ')}, and more.`,
         actions: [
           { type: 'view_project', label: 'View All Projects', url: '#projects' },
-          { type: 'open_github', label: 'GitHub Profile', url: 'https://github.com/rohit-sharma25' }
+          { type: 'open_github', label: 'GitHub Profile', url: social.github }
         ]
       };
     }
 
     // ── 5. HACKATHONS ─────────────────────────────────────────────
+    const matchedHackathon = findHackathon(lowerQuery);
+    if (matchedHackathon) {
+      return {
+        text: `${matchedHackathon.name} — Rohit built ${matchedHackathon.project} as ${matchedHackathon.role}. ${matchedHackathon.description}`,
+        actions: [
+          { type: 'view_project', label: 'View Project', url: '#projects' }
+        ]
+      };
+    }
+
     if (lowerQuery.includes('hackathon')) {
       return {
-        text: `Rohit has led teams in 3 hackathons:\n\n• **Sabka AI** — Built AutoFixNow (Team Leader)\n• **SUNHACKS-2K25** — Built TCP10 (Team Leader)\n• **RECKON 2026** — Built Expensifer (Team Leader)\n\nAll three projects showcase his ability to ship working products under tight deadlines.`,
+        text: `Rohit has led teams in ${hackathons.length} hackathons:\n\n${hackathons.map(h => `• **${h.name}** — Built ${h.project} (${h.role})`).join('\n')}\n\nAll three projects showcase his ability to ship working products under tight deadlines.`,
         actions: [
           { type: 'view_project', label: 'View Hackathon Projects', url: '#projects' }
         ]
       };
     }
 
-    if (lowerQuery.includes('sabka') || lowerQuery.includes('ai for inclusion')) {
-      return {
-        text: "Sabka AI (AI for Inclusion Hackathon) is where Rohit pitched AutoFixNow. As Team Leader, he drove product planning, design, and the final pitch. The experience shaped his product-building philosophy.",
-        actions: [
-          { type: 'view_project', label: 'View AutoFixNow', url: '#product' }
-        ]
-      };
-    }
-
-    if (lowerQuery.includes('sunhacks') || lowerQuery.includes('sun hack')) {
-      return {
-        text: "SUNHACKS-2K25 was hosted by Sandip University. Rohit led his team to build TCP10, a full-stack application. The hackathon sharpened his rapid prototyping and team leadership skills.",
-        actions: [
-          { type: 'view_project', label: 'View TCP10', url: '#projects' }
-        ]
-      };
-    }
-
-    if (lowerQuery.includes('reckon') || lowerQuery.includes('reckon 2026')) {
-      return {
-        text: "RECKON 2026 is the hackathon where Rohit built Expensifer — an expense tracking app. He served as Team Leader and delivered a polished full-stack product under pressure.",
-        actions: [
-          { type: 'view_project', label: 'View Expensifer', url: '#projects' }
-        ]
-      };
-    }
-
     // ── 6. INTERNSHIPS ────────────────────────────────────────────
+    const matchedInternship = findInternship(lowerQuery);
+    if (matchedInternship) {
+      return {
+        text: `At ${matchedInternship.company}, Rohit worked as a ${matchedInternship.role} (${matchedInternship.duration}). ${matchedInternship.description}${matchedInternship.highlights.length ? ' Notable achievement: ' + matchedInternship.highlights.join(', ') + '.' : ''}`,
+        actions: [
+          { type: 'contact', label: `Ask Rohit about ${matchedInternship.company}`, url: '#contact' }
+        ]
+      };
+    }
+
     if (lowerQuery.includes('internship')) {
       return {
-        text: `Rohit has completed 3 internships:\n\n• **TechieHelp** — Web Development Intern (Jul–Aug 2025) — Earned '3rd Best Intern of the Month'\n• **Enginow** — AI Intern (Jan–Feb 2026) — Focused on ML and computer vision\n• **SIN Education & Technologies** — Generative AI Research Intern (May–Aug 2026) — Market research and agentic AI development`,
+        text: `Rohit has completed ${internships.length} internships:\n\n${internships.map(i => `• **${i.company}** — ${i.role} (${i.duration})${i.highlights.length ? ' — ' + i.highlights.join(', ') : ''}`).join('\n')}`,
         actions: [
-          { type: 'download_resume', label: 'Download Resume', url: '/resume.pdf' },
+          { type: 'download_resume', label: 'Download Resume', url: social.resume },
           { type: 'contact', label: 'Contact Rohit', url: '#contact' }
-        ]
-      };
-    }
-
-    if (lowerQuery.includes('techiehelp') || lowerQuery.includes('techie help')) {
-      return {
-        text: "At TechieHelp, Rohit worked as a Web Development Intern. He contributed to client projects and was recognized as the 3rd Best Intern of the Month — a testament to his work ethic and delivery quality.",
-        actions: [
-          { type: 'contact', label: 'Ask Rohit about TechieHelp', url: '#contact' }
-        ]
-      };
-    }
-
-    if (lowerQuery.includes('enginow')) {
-      return {
-        text: "At Enginow, Rohit served as an Artificial Intelligence Intern. He worked on ML models, computer vision pipelines, and gained hands-on experience in production AI systems.",
-        actions: [
-          { type: 'contact', label: 'Ask Rohit about Enginow', url: '#contact' }
-        ]
-      };
-    }
-
-    if (lowerQuery.includes('sin') && (lowerQuery.includes('education') || lowerQuery.includes('intern'))) {
-      return {
-        text: "At SIN Education & Technologies, Rohit worked as a Generative AI Market & Development Research Intern. He researched agentic AI, RAG systems, and market trends — directly feeding into projects like MediAI OS and SAHAYAK.",
-        actions: [
-          { type: 'view_project', label: 'View AI Projects', url: '#projects' }
         ]
       };
     }
@@ -297,11 +205,14 @@ export class ResponseEngine {
     if (lowerQuery.includes('skill') || lowerQuery.includes('technologies') || lowerQuery.includes('tech stack') ||
         lowerQuery.includes('what do you know') || lowerQuery.includes('what can you do') ||
         lowerQuery.includes('tools') || lowerQuery.includes('expertise') || lowerQuery.includes('competencies')) {
+      const skillsText = Object.entries(skills).map(([category, items]) =>
+        `• **${category.replace(/([A-Z])/g, ' $1').trim()}** — ${items.join(', ')}`
+      ).join('\n');
       return {
-        text: `Rohit's skill set spans four pillars:\n\n🤖 **AI Engineering** — Python, TensorFlow, PyTorch, FastAPI, RAG, LangChain, Gemini API, NLP, Computer Vision, Speech Recognition\n\n💻 **Full Stack** — React, TypeScript, Node.js, Express, MongoDB, Firebase, REST APIs, Auth\n\n🎨 **Product Design** — Figma, UI/UX, Wireframing, Interaction Design, Motion Design, Accessibility\n\n🚀 **Deployment & Tools** — Git, GitHub, Vercel, Render, Netlify, VS Code`,
+        text: `Rohit's skill set spans four pillars:\n\n${skillsText}`,
         actions: [
-          { type: 'open_github', label: 'GitHub Profile', url: 'https://github.com/rohit-sharma25' },
-          { type: 'download_resume', label: 'Download Resume', url: '/resume.pdf' }
+          { type: 'open_github', label: 'GitHub Profile', url: social.github },
+          { type: 'download_resume', label: 'Download Resume', url: social.resume }
         ]
       };
     }
@@ -309,27 +220,21 @@ export class ResponseEngine {
     if (lowerQuery.includes('python')) {
       return {
         text: "Python is Rohit's primary language for AI and backend work. He uses it for ML pipelines (TensorFlow, PyTorch), API development (FastAPI), automation, and data processing across most of his AI projects.",
-        actions: [
-          { type: 'view_project', label: 'View Python Projects', url: '#projects' }
-        ]
+        actions: [{ type: 'view_project', label: 'View Python Projects', url: '#projects' }]
       };
     }
 
     if (lowerQuery.includes('react')) {
       return {
-        text: "React is Rohit's go-to frontend framework. He's used it across AutoFixNow, Expensifer, this portfolio, the Nike website, Doom 3D Experience, and more. He pairs it with TypeScript and Framer Motion for polished UIs.",
-        actions: [
-          { type: 'view_project', label: 'View React Projects', url: '#projects' }
-        ]
+        text: "React is Rohit's go-to frontend framework. He's used it across AutoFixNow, Expensifer, this portfolio, and more. He pairs it with TypeScript and Framer Motion for polished UIs.",
+        actions: [{ type: 'view_project', label: 'View React Projects', url: '#projects' }]
       };
     }
 
     if (lowerQuery.includes('typescript') || lowerQuery === 'ts') {
       return {
-        text: "TypeScript is Rohit's preferred language for scalable frontend and backend code. He uses it across this portfolio, Expensifer, and MediAI OS for type safety and developer experience.",
-        actions: [
-          { type: 'open_github', label: 'GitHub Profile', url: 'https://github.com/rohit-sharma25' }
-        ]
+        text: "TypeScript is Rohit's preferred language for scalable frontend and backend code. He uses it across this portfolio, Expensifer, and MediAI OS for type safety.",
+        actions: [{ type: 'open_github', label: 'GitHub Profile', url: social.github }]
       };
     }
 
@@ -337,19 +242,8 @@ export class ResponseEngine {
     if (lowerQuery.includes('portfolio') || lowerQuery.includes('this website') || lowerQuery.includes('how was this built') ||
         lowerQuery.includes('built with') || lowerQuery.includes('this site') || lowerQuery.includes('this portfolio')) {
       return {
-        text: "This portfolio was built with React 19, TypeScript, Vite 8, Tailwind CSS v4, Framer Motion, and GSAP. It features a smooth-scrolling Lenis experience, a custom AI companion (me!), dark/light theme, interactive capability visualizations, and a guided portfolio tour. The code is open source on GitHub.",
-        actions: [
-          { type: 'open_github', label: 'View Source Code', url: 'https://github.com/rohit-sharma25' }
-        ]
-      };
-    }
-
-    if (lowerQuery.includes('framer') || lowerQuery.includes('motion') || lowerQuery.includes('animation')) {
-      return {
-        text: "Rohit uses Framer Motion and GSAP extensively for animations across this portfolio. From micro-interactions on cards to parallax scrolling and the AI companion drone animations — motion design is a core part of his product philosophy.",
-        actions: [
-          { type: 'view_project', label: 'Experience the Portfolio', url: '#projects' }
-        ]
+        text: `This portfolio was built with ${knowledgeBase.portfolioTech}. It features smooth-scrolling Lenis, a custom AI companion (me!), dark/light theme, and interactive visualizations.`,
+        actions: [{ type: 'open_github', label: 'View Source Code', url: social.github }]
       };
     }
 
@@ -358,42 +252,28 @@ export class ResponseEngine {
         lowerQuery.includes('study') || lowerQuery.includes('degree') || lowerQuery.includes('academic') ||
         lowerQuery.includes('btech') || lowerQuery.includes('b.tech') || lowerQuery.includes('bachelor')) {
       return {
-        text: "Rohit is currently pursuing his B.Tech, actively building projects and gaining industry experience through internships. His education provides the theoretical foundation for his practical AI and full-stack work.",
-        actions: [
-          { type: 'download_resume', label: 'Download Resume', url: '/resume.pdf' }
-        ]
+        text: `Rohit is ${persona.education}, actively building projects and gaining industry experience through internships. His education provides the theoretical foundation for his practical AI and full-stack work.`,
+        actions: [{ type: 'download_resume', label: 'Download Resume', url: social.resume }]
       };
     }
 
-    // ── 10. LOCATION / BACKGROUND ─────────────────────────────────
+    // ── 10. LOCATION ─────────────────────────────────────────────
     if (lowerQuery.includes('where are you from') || lowerQuery.includes('where do you live') ||
         lowerQuery.includes('location') || lowerQuery.includes('based') || lowerQuery.includes('hometown')) {
       return {
-        text: "Rohit is based in India. He's actively pursuing opportunities in AI engineering, full-stack development, and product building — open to remote, hybrid, and on-site roles.",
-        actions: [
-          { type: 'contact', label: 'Contact Rohit', url: '#contact' }
-        ]
+        text: `Rohit is based in ${persona.location}. He's actively pursuing opportunities in AI engineering, full-stack development, and product building.`,
+        actions: [{ type: 'contact', label: 'Contact Rohit', url: '#contact' }]
       };
     }
 
-    // ── 11. SOCIAL LINKS / GITHUB / CONNECT ───────────────────────
+    // ── 11. SOCIAL / GITHUB ───────────────────────────────────────
     if (lowerQuery.includes('github') || lowerQuery.includes('social') || lowerQuery.includes('linkedin') ||
-        lowerQuery.includes('twitter') || lowerQuery.includes('connect with') || lowerQuery.includes('follow') ||
-        lowerQuery === 'social media') {
+        lowerQuery.includes('connect with') || lowerQuery.includes('follow')) {
       return {
-        text: "You can find Rohit online:\n\n🐙 **GitHub**: github.com/rohit-sharma25 — All his projects are open source\n💼 **LinkedIn**: Linkedin — Connect professionally\n📧 **Email**: Reach out via the contact section below",
+        text: `You can find Rohit online:\n\n🐙 **GitHub**: github.com/rohit-sharma25\n💼 **LinkedIn**: linkedin.com/in/rohit-sharma225\n📧 **Email**: Reach out via the contact section below`,
         actions: [
-          { type: 'open_github', label: 'GitHub Profile', url: 'https://github.com/rohit-sharma25' },
+          { type: 'open_github', label: 'GitHub Profile', url: social.github },
           { type: 'contact', label: 'Contact Rohit', url: '#contact' }
-        ]
-      };
-    }
-
-    if (lowerQuery.includes('git')) {
-      return {
-        text: "Git and GitHub are central to Rohit's workflow. He uses them for version control, collaboration, and CI/CD across all his projects and internships.",
-        actions: [
-          { type: 'open_github', label: 'GitHub Profile', url: 'https://github.com/rohit-sharma25' }
         ]
       };
     }
@@ -403,41 +283,35 @@ export class ResponseEngine {
         lowerQuery.includes('approach') || lowerQuery.includes('manifesto') ||
         lowerQuery.includes('design philosophy') || lowerQuery.includes('build philosophy')) {
       return {
-        text: "Rohit's build philosophy centers on three beliefs:\n\n1. **Why I Build** — Technology should be invisible magic that solves human friction, not creates more.\n\n2. **How I Think** — Design is how it works, not just how it looks. Empathy drives architecture decisions.\n\n3. **What Good Software Does** — It respects the user's time, evokes emotional response through craft, and feels right — not just works right.",
-        actions: [
-          { type: 'view_project', label: 'Read Full Philosophy', url: '#philosophy' }
-        ]
+        text: `Rohit's build philosophy centers on three beliefs:\n\n1. **Why I Build** — ${buildPhilosophy.why}\n\n2. **How I Think** — ${buildPhilosophy.how}\n\n3. **What Good Software Does** — ${buildPhilosophy.what}`,
+        actions: [{ type: 'view_project', label: 'Read Full Philosophy', url: '#philosophy' }]
       };
     }
 
     // ── 13. CERTIFICATIONS ───────────────────────────────────────
     if (lowerQuery.includes('certification') || lowerQuery.includes('certificate') || lowerQuery.includes('learning journey')) {
       return {
-        text: "Rohit has earned certifications across multiple domains:\n\n• Capture The Flags — IIT Jodhpur\n• RAG-based Agent — Microsoft\n• C Programming — Infosys\n• Generative AI — Google Cloud\n• Front-End Development — JIET\n• Cybersecurity Analyst — Forage\n• Accenture Development — Forage\n• Web Dev Internship — TechieHelp\n\nHe believes in continuous learning as a core habit.",
-        actions: [
-          { type: 'download_resume', label: 'Download Resume', url: '/resume.pdf' }
-        ]
+        text: `Rohit has earned certifications across multiple domains:\n\n${certifications.map(c => `• ${c.title} — ${c.issuer}`).join('\n')}\n\nHe believes in continuous learning as a core habit.`,
+        actions: [{ type: 'download_resume', label: 'Download Resume', url: social.resume }]
       };
     }
 
-    // ── 14. CURRENTLY READING / LEARNING ─────────────────────────
+    // ── 14. CURRENTLY LEARNING ────────────────────────────────────
     if (lowerQuery.includes('currently reading') || lowerQuery.includes('books') || lowerQuery.includes('reading') ||
         lowerQuery.includes('learn') || lowerQuery.includes('studying') || lowerQuery.includes('self improvement')) {
       return {
-        text: "Rohit is currently diving into:\n\n📚 **Agentic AI** — Multi-agent systems and autonomous workflows\n📚 **MCP (Model Context Protocol)** — Standardizing AI context management\n📚 **Advanced RAG** — Improving retrieval-augmented generation pipelines\n📚 **AI Workflows** — Productionizing end-to-end AI systems",
-        actions: [
-          { type: 'view_project', label: 'View AI Projects', url: '#projects' }
-        ]
+        text: `Rohit is currently diving into:\n\n${currentlyLearning.map(l => `📚 **${l.split(' — ')[0]}** — ${l.split(' — ')[1] || ''}`).join('\n')}`,
+        actions: [{ type: 'view_project', label: 'View AI Projects', url: '#projects' }]
       };
     }
 
-    // ── 15. EXPERIENCE / BACKGROUND ───────────────────────────────
+    // ── 15. EXPERIENCE ────────────────────────────────────────────
     if (lowerQuery.includes('experience') || lowerQuery.includes('background') || lowerQuery.includes('journey') ||
         lowerQuery.includes('career') || lowerQuery.includes('timeline')) {
       return {
-        text: "Rohit's journey spans:\n\n• **3 Internships** — Web Dev (TechieHelp), AI (Enginow), Generative AI Research (SIN Education)\n• **3 Hackathons** — Led teams at Sabka AI, SUNHACKS-2K25, and RECKON 2026\n• **17+ Projects** — Across AI, Full Stack, Frontend, and Product Design\n• **Continuous Learning** — Certifications from Microsoft, Google Cloud, IIT Jodhpur, and more",
+        text: `Rohit's journey spans:\n\n• **${internships.length} Internships** — ${internships.map(i => i.company).join(', ')}\n• **${hackathons.length} Hackathons** — Led teams at ${hackathons.map(h => h.name).join(', ')}\n• **${projects.length}+ Projects** — Across AI, Full Stack, and Frontend\n• **Continuous Learning** — Certifications from ${[...new Set(certifications.map(c => c.issuer))].join(', ')}`,
         actions: [
-          { type: 'download_resume', label: 'Download Resume', url: '/resume.pdf' },
+          { type: 'download_resume', label: 'Download Resume', url: social.resume },
           { type: 'view_project', label: 'View Timeline', url: '#timeline' }
         ]
       };
@@ -458,10 +332,8 @@ export class ResponseEngine {
     if (lowerQuery.includes('tour') || lowerQuery.includes('guide me') || lowerQuery.includes('show me around') ||
         lowerQuery.includes('walk me through') || lowerQuery.includes('navigate') || lowerQuery.includes('take me')) {
       return {
-        text: "I'd love to give you a tour! Click the 'Take Portfolio Tour' button at the bottom-left of the screen, and I'll guide you through each section of Rohit's journey — from the hero to the contact form.",
-        actions: [
-          { type: 'view_project', label: 'Start Exploring', url: '#home' }
-        ]
+        text: "I'd love to give you a tour! Click the 'Take Portfolio Tour' button at the bottom-left of the screen, and I'll guide you through each section of Rohit's journey.",
+        actions: [{ type: 'view_project', label: 'Start Exploring', url: '#home' }]
       };
     }
 
@@ -469,10 +341,8 @@ export class ResponseEngine {
     if (lowerQuery.includes('thank') || lowerQuery.includes('thanks') || lowerQuery.includes('appreciate') ||
         lowerQuery.includes('grateful') || lowerQuery === 'ty') {
       return {
-        text: "You're very welcome! 🙌 I'm glad I could help. If you have any more questions about Rohit's work, feel free to ask. And don't forget to drop him a message — he'd love to hear from you!",
-        actions: [
-          { type: 'contact', label: 'Contact Rohit', url: '#contact' }
-        ]
+        text: "You're very welcome! 🙌 I'm glad I could help. If you have any more questions about Rohit's work, feel free to ask!",
+        actions: [{ type: 'contact', label: 'Contact Rohit', url: '#contact' }]
       };
     }
 
@@ -481,52 +351,25 @@ export class ResponseEngine {
         lowerQuery.includes('farewell') || lowerQuery.includes('see ya') || lowerQuery === 'cya') {
       return {
         text: "It was great chatting with you! 👋 Feel free to come back anytime to explore more of Rohit's work. Have an amazing day!",
-        actions: [
-          { type: 'contact', label: 'Contact Rohit', url: '#contact' }
-        ]
+        actions: [{ type: 'contact', label: 'Contact Rohit', url: '#contact' }]
       };
     }
 
-
-    // ── 21. CONTACT ───────────────────────────────────────────────
+    // ── 20. CONTACT ───────────────────────────────────────────────
     if (lowerQuery.includes('contact') || lowerQuery.includes('email') || lowerQuery.includes('get in touch') ||
         lowerQuery.includes('message') || lowerQuery.includes('reach out') || lowerQuery.includes('hire') ||
         lowerQuery.includes('opportunity') || lowerQuery.includes('collaborate') || lowerQuery.includes('work together')) {
       return {
-        text: "You can reach Rohit through the contact form at the bottom of this portfolio. He's open to collaboration, internship opportunities, freelance projects, and full-time roles in AI engineering and full-stack development. His inbox is always open!",
-        actions: [
-          { type: 'contact', label: 'Go to Contact Form', url: '#contact' }
-        ]
+        text: "You can reach Rohit through the contact form at the bottom of this portfolio. He's open to collaboration, internship opportunities, freelance projects, and full-time roles. His inbox is always open!",
+        actions: [{ type: 'contact', label: 'Go to Contact Form', url: '#contact' }]
       };
     }
 
-    // ── 22. RESUME ────────────────────────────────────────────────
-    if (lowerQuery.includes('resume') || lowerQuery.includes('cv') || lowerQuery.includes('curriculum')) {
-      return {
-        text: "You can download Rohit's latest resume below. It covers his experience, projects, skills, certifications, and education in detail.",
-        actions: [
-          { type: 'download_resume', label: 'Download Resume', url: '/resume.pdf' }
-        ]
-      };
-    }
-
-    // ── 23. LATEST / CURRENTLY WORKING ON ─────────────────────────
-    if (lowerQuery.includes('working on') || lowerQuery.includes('latest') || lowerQuery.includes('current project') ||
-        lowerQuery.includes('building now') || lowerQuery.includes('what\'s new') || lowerQuery.includes('what is new') ||
-        lowerQuery.includes('currently building')) {
-      return {
-        text: `Rohit is currently focused on:\n\n🔨 **Building**: AutoFixNow V2 — Taking his hackathon project to production with enhanced features\n📖 **Learning**: Agentic AI — Multi-agent systems, autonomous workflows, and advanced RAG\n🚀 **Latest Project**: MediAI OS — An AI-powered healthcare operating system`,
-        actions: [
-          { type: 'view_project', label: 'View Latest Projects', url: '#projects' }
-        ]
-      };
-    }
-
-    // ── 24. HELP ──────────────────────────────────────────────────
+    // ── 20. HELP ──────────────────────────────────────────────────
     if (lowerQuery.includes('help') || lowerQuery.includes('what can i ask') || lowerQuery.includes('commands') ||
         lowerQuery.includes('what can you') || lowerQuery === '/help') {
       return {
-        text: "Here's what you can ask me about:\n\n👤 **Rohit** — Who he is, his background, skills\n💼 **Projects** — AutoFixNow, MediAI OS, EDITH, SAHAYAK, and more\n🏆 **Hackathons** — Sabka AI, SUNHACKS, RECKON\n📋 **Internships** — TechieHelp, Enginow, SIN Education\n📜 **Certifications** — Microsoft, Google Cloud, IIT Jodhpur\n📚 **Reading** — What he's currently learning\n🎯 **Philosophy** — How he thinks about building products\n\nOr just chat with me — I'm friendly! 😊",
+        text: "Here's what you can ask me about:\n\n👤 **Rohit** — Who he is, his background, skills\n💼 **Projects** — AutoFixNow, MediAI OS, EDITH, SAHAYAK, and more\n🏆 **Hackathons** — Sabka AI, SUNHACKS, RECKON\n📋 **Internships** — TechieHelp, Enginow, SIN Education\n📜 **Certifications** — Microsoft, Google Cloud, IIT Jodhpur\n📚 **Learning** — What he's currently studying\n🎯 **Philosophy** — How he thinks about building products\n\nOr just chat with me — I'm friendly! 😊",
         actions: [
           { type: 'view_project', label: 'Explore Portfolio', url: '#projects' },
           { type: 'contact', label: 'Contact Rohit', url: '#contact' }
@@ -534,83 +377,52 @@ export class ResponseEngine {
       };
     }
 
-    // ── 25. AI / ARTIFICIAL INTELLIGENCE ──────────────────────────
-    if (lowerQuery.includes('artificial intelligence') || lowerQuery.includes('ai') && !lowerQuery.includes('sahayak')) {
-      if (lowerQuery.includes('what is') || lowerQuery.includes('how does') || lowerQuery.includes('explain')) {
-        return {
-          text: "Rohit's AI work spans RAG systems, NLP, computer vision, speech recognition, and agentic AI. He's built production-ready AI tools using Python, TensorFlow, FastAPI, LangChain, and Gemini API. Projects like MediAI OS and SAHAYAK showcase his ability to integrate AI into real-world products.",
-          actions: [
-            { type: 'view_project', label: 'View AI Projects', url: '#projects' }
-          ]
-        };
-      }
+    // ── 23. AI / ML / RAG / DESIGN / DEPLOYMENT ───────────────────
+    if (lowerQuery.includes('artificial intelligence') || lowerQuery.includes('ai') || lowerQuery.includes('machine learning') ||
+        lowerQuery.includes('ml') || lowerQuery.includes('deep learning') || lowerQuery.includes('neural network')) {
       return {
-        text: "Rohit specializes in AI Engineering — building intelligent systems that solve real problems. His AI work includes RAG pipelines, NLP applications, computer vision, voice assistants (EDITH), and AI agents. He's particularly focused on making AI accessible and practical.",
-        actions: [
-          { type: 'view_project', label: 'View AI Engineering Section', url: '#capabilities' }
-        ]
+        text: "Rohit explores AI across multiple projects — from RAG systems and NLP to computer vision and voice assistants. He's built tools using Python, TensorFlow, FastAPI, LangChain, and Gemini API.",
+        actions: [{ type: 'view_project', label: 'View AI Projects', url: '#projects' }]
       };
     }
 
-    // ── 26. MACHINE LEARNING ──────────────────────────────────────
-    if (lowerQuery.includes('machine learning') || lowerQuery.includes('ml') || lowerQuery.includes('deep learning') ||
-        lowerQuery.includes('neural network')) {
-      return {
-        text: "Rohit uses ML across multiple projects — from classification models in Resume Screening to computer vision in FaceInsight and Emotion Analyzer. He's worked with TensorFlow and PyTorch, and applies ML to solve practical, human-centric problems.",
-        actions: [
-          { type: 'view_project', label: 'View ML Projects', url: '#projects' }
-        ]
-      };
-    }
-
-    // ── 27. RAG ───────────────────────────────────────────────────
     if (lowerQuery.includes('rag') || lowerQuery.includes('retrieval') || lowerQuery.includes('vector')) {
-      if (lowerQuery === 'rag' || lowerQuery.includes('what is rag')) {
-        return {
-          text: "RAG (Retrieval-Augmented Generation) combines information retrieval with LLMs to produce context-aware, accurate responses. Rohit has implemented RAG pipelines in MediAI OS and SAHAYAK to give AI assistants access to relevant knowledge bases.",
-          actions: [
-            { type: 'view_project', label: 'View RAG Projects', url: '#projects' }
-          ]
-        };
-      }
       return {
-        text: "Rohit has built RAG (Retrieval-Augmented Generation) systems in projects like MediAI OS and SAHAYAK. He's currently deepening his knowledge of advanced RAG techniques, chunking strategies, and vector database integration.",
-        actions: [
-          { type: 'view_project', label: 'View RAG Projects', url: '#projects' }
-        ]
+        text: "Rohit has built RAG (Retrieval-Augmented Generation) systems in projects like MediAI OS and SAHAYAK. He's currently deepening his knowledge of advanced RAG techniques and vector databases.",
+        actions: [{ type: 'view_project', label: 'View RAG Projects', url: '#projects' }]
       };
     }
 
-    // ── 28. DESIGN / UI/UX ───────────────────────────────────────
     if (lowerQuery.includes('design') || lowerQuery.includes('ui') || lowerQuery.includes('ux') ||
-        lowerQuery.includes('figma') || lowerQuery.includes('user interface') || lowerQuery.includes('user experience')) {
+        lowerQuery.includes('figma')) {
       return {
-        text: "Rohit approaches design as a product thinker. He uses Figma for high-fidelity prototypes and believes good design is invisible — it should feel natural and intuitive. His portfolio itself is a showcase of his design philosophy: glassmorphism, micro-interactions, fluid animations, and thoughtful typography.",
-        actions: [
-          { type: 'view_project', label: 'View Design Work', url: '#projects' }
-        ]
+        text: "Rohit approaches design as a product thinker. He uses Figma for high-fidelity prototypes and believes good design is invisible — it should feel natural and intuitive.",
+        actions: [{ type: 'view_project', label: 'View Design Work', url: '#projects' }]
       };
     }
 
-    // ── 29. DEPLOYMENT ────────────────────────────────────────────
     if (lowerQuery.includes('deploy') || lowerQuery.includes('hosting') || lowerQuery.includes('vercel') ||
-        lowerQuery.includes('render') || lowerQuery.includes('netlify') || lowerQuery.includes('devops') ||
-        lowerQuery.includes('ci/cd') || lowerQuery.includes('cicd')) {
+        lowerQuery.includes('render') || lowerQuery.includes('netlify')) {
       return {
-        text: "Rohit deploys projects across multiple platforms: Vercel (frontend/portfolio), Render (backend APIs), Netlify (static sites), and Streamlit (ML demos). He uses Git-based CI/CD workflows for continuous deployment.",
-        actions: [
-          { type: 'open_github', label: 'See Deployment Workflows', url: 'https://github.com/rohit-sharma25' }
-        ]
+        text: "Rohit deploys projects across Vercel, Render, Netlify, and Streamlit. He uses Git-based CI/CD workflows for continuous deployment.",
+        actions: [{ type: 'open_github', label: 'See Deployment Workflows', url: social.github }]
       };
     }
 
-    // ── 30. FUN / PERSONAL ────────────────────────────────────────
-    if (lowerQuery.includes('hobby') || lowerQuery.includes('interest') || lowerQuery.includes('passion') ||
-        lowerQuery.includes('fun') || lowerQuery.includes('personal')) {
+    // ── 24. ASTRA / R.AI ──────────────────────────────────────────
+    if (lowerQuery.includes('astra')) {
       return {
-        text: "Beyond code, Rohit is passionate about product thinking, design, and continuous learning. He loves participating in hackathons, exploring new AI research, and building things that make a real impact. This portfolio itself is a labor of love — every detail was carefully crafted.",
+        text: "ASTRA is Rohit's freelance development project — separate from this portfolio. He's actively working on AI-powered products under the ASTRA brand.",
+        actions: [{ type: 'contact', label: 'Ask about ASTRA', url: '#contact' }]
+      };
+    }
+
+    if (lowerQuery.includes('r.ai') || lowerQuery.includes('who are you') || lowerQuery.includes('what are you')) {
+      return {
+        text: "I'm R.AI — Rohit's digital twin and AI companion for his portfolio. I can answer questions about his projects, experience, skills, and journey. Think of me as a knowledgeable guide who knows everything about Rohit's work!",
         actions: [
-          { type: 'view_project', label: 'Explore the Portfolio', url: '#home' }
+          { type: 'view_project', label: 'Explore Portfolio', url: '#projects' },
+          { type: 'contact', label: 'Contact Rohit', url: '#contact' }
         ]
       };
     }
@@ -621,7 +433,7 @@ export class ResponseEngine {
       actions: [
         { type: 'view_project', label: 'View Projects', url: '#projects' },
         { type: 'contact', label: 'Contact Rohit', url: '#contact' },
-        { type: 'download_resume', label: 'Download Resume', url: '/resume.pdf' }
+        { type: 'download_resume', label: 'Download Resume', url: social.resume }
       ]
     };
   }
@@ -630,24 +442,22 @@ export class ResponseEngine {
    * Returns a contextual response based on which section the user is viewing.
    */
   private getContextualResponse(context: string): AIResponse | null {
+    const { contextualInsights } = knowledgeBase;
+
     switch (context) {
       case 'capabilities':
         return {
-          text: "Every technology here has been used in at least one real-world project. Select any capability and I'll show you where it was applied — from AI engineering to deployment tools.",
-          actions: [
-            { type: 'open_github', label: 'View GitHub', url: 'https://github.com/rohit-sharma25' }
-          ]
+          text: "Every technology here has been used in at least one real-world project. Select any capability and I'll show you where it was applied.",
+          actions: [{ type: 'open_github', label: 'View GitHub', url: knowledgeBase.social.github }]
         };
       case 'autofixnow':
         return {
-          text: "AutoFixNow was pitched during the Sabka AI Hackathon. Rohit served as Team Leader, leading product planning and the final presentation. It was his first major full-stack project.",
-          actions: [
-            { type: 'view_project', label: 'View AutoFixNow', url: '#product' }
-          ]
+          text: contextualInsights.autofixnow,
+          actions: [{ type: 'view_project', label: 'View AutoFixNow', url: '#product' }]
         };
       case 'hero':
         return {
-          text: "Welcome to Rohit's digital universe! 🚀 Every section here reflects how he thinks about building products — with craft, purpose, and attention to detail. Scroll down or take the guided tour!",
+          text: contextualInsights.hero,
           actions: [
             { type: 'view_project', label: 'View Projects', url: '#projects' },
             { type: 'contact', label: 'Get in Touch', url: '#contact' }
@@ -655,31 +465,23 @@ export class ResponseEngine {
         };
       case 'experience':
         return {
-          text: "Rohit's journey includes 3 internships across web development, AI engineering, and generative AI research — plus leading teams in 3 hackathons. Each experience shaped how he approaches product building.",
-          actions: [
-            { type: 'contact', label: "Let's connect", url: '#contact' }
-          ]
+          text: contextualInsights.experience,
+          actions: [{ type: 'contact', label: "Let's connect", url: '#contact' }]
         };
       case 'ai_engineering':
         return {
-          text: "AI Engineering is Rohit's primary focus area. He builds RAG systems, NLP applications, computer vision tools, and AI agents — always with a product-first mindset.",
-          actions: [
-            { type: 'view_project', label: 'View AI Projects', url: '#projects' }
-          ]
+          text: contextualInsights.ai_engineering,
+          actions: [{ type: 'view_project', label: 'View AI Projects', url: '#projects' }]
         };
       case 'projects':
         return {
-          text: "Rohit has shipped 17+ projects across AI, full stack, and frontend. Each one was an experiment in product design, technical architecture, and user experience.",
-          actions: [
-            { type: 'open_github', label: 'GitHub Profile', url: 'https://github.com/rohit-sharma25' }
-          ]
+          text: contextualInsights.projects,
+          actions: [{ type: 'open_github', label: 'GitHub Profile', url: knowledgeBase.social.github }]
         };
       case 'contact':
         return {
-          text: "Still here? Let's build something together. Rohit is always open to interesting conversations and collaborations.",
-          actions: [
-            { type: 'contact', label: 'Send a Message', url: '#contact' }
-          ]
+          text: contextualInsights.contact,
+          actions: [{ type: 'contact', label: 'Send a Message', url: '#contact' }]
         };
       default:
         return null;

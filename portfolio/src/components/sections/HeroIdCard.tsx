@@ -93,13 +93,16 @@ export function HeroIdCard({ containerRef }: HeroIdCardProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const lanyardRef = useRef<HTMLDivElement>(null);
 
-  // ── Idle swinging animation ───────────────────────────────────
+  // ── Idle swinging animation — pauses when tab hidden ──────────
   useEffect(() => {
     let rafId: number;
     const start = Date.now();
     const tick = () => {
+      if (document.visibilityState === 'hidden') {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
       if (!isDragging) {
-        // Slow continuous pendulum swing (1-2 degrees)
         const t = (Date.now() - start) / 4500;
         idleRot.set(Math.sin(t * Math.PI * 2) * 1.5);
       }
@@ -396,19 +399,14 @@ export function HeroIdCard({ containerRef }: HeroIdCardProps) {
 
         </motion.div>
 
-        {/* Flip hint (load only) */}
-        {!hasInteracted && (
-          <motion.div
-            initial={{ opacity: 0.8 }}
-            animate={{ opacity: 0 }}
-            transition={{ delay: 4, duration: 1.5 }}
-            className="absolute -bottom-10 left-1/2 -translate-x-1/2 whitespace-nowrap pointer-events-none"
-          >
-            <span className="text-[10px] font-mono tracking-widest uppercase text-white/60 bg-black/50 px-3 py-1 rounded-full backdrop-blur-sm">
-              Drag · Double-click to flip
-            </span>
-          </motion.div>
-        )}
+        {/* Accessible flip button */}
+        <button
+          onClick={() => setIsFlipped(f => !f)}
+          aria-label={isFlipped ? 'Flip card to front' : 'Flip card to back'}
+          className="absolute -bottom-16 left-1/2 -translate-x-1/2 text-[10px] font-mono tracking-widest uppercase text-white/60 bg-black/50 px-3 py-1.5 rounded-full backdrop-blur-sm cursor-pointer hover:text-white/90 hover:bg-black/70 transition-colors pointer-events-auto border border-white/10"
+        >
+          {isFlipped ? 'View Front' : 'View Back'}
+        </button>
       </motion.div>
     </div>
   );

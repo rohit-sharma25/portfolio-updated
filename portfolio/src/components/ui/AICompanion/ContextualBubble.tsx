@@ -59,6 +59,7 @@ export function ContextualBubble({ isVisible, message, actions, onClose, onActio
           
           <button
             onClick={onClose}
+            aria-label="Dismiss R.AI message"
             className="absolute top-3 right-3 text-white/50 hover:text-white transition-colors bg-white/5 hover:bg-white/10 rounded-full p-1 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />

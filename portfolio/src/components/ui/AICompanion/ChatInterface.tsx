@@ -163,6 +163,9 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
             animate={{ scale: 1, y: 0, opacity: 1 }}
             exit={{ scale: 0.95, y: 20, opacity: 0 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="R.AI chat assistant"
             className="relative w-full sm:max-w-4xl h-full sm:h-[85vh] bg-[var(--color-background)] border-0 sm:border border-white/10 sm:rounded-3xl shadow-2xl flex flex-col"
             style={{ overflow: 'hidden' }}
           >
@@ -181,6 +184,7 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
               </div>
               <button
                 onClick={onClose}
+                aria-label="Close R.AI chat"
                 className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -243,7 +247,7 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
 
             {/* Input Area */}
             <div className="p-4 md:p-6 border-t border-white/10 bg-[#0a0a0a]">
-              <div className="flex gap-2 mb-3 md:mb-4 overflow-x-auto pb-2 scrollbar-hide">
+              <div className="flex gap-2 mb-3 md:mb-4 overflow-x-auto pb-2 scrollbar-hide" role="group" aria-label="Suggested prompts">
                 {['Who is Rohit?', 'Tell me about AutoFixNow', 'What hackathons has he won?', 'Download resume'].map((prompt, i) => (
                   <button
                     key={i}
@@ -266,6 +270,7 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Ask R.AI anything about Rohit..."
+                  aria-label="Chat message input"
                   className="w-full bg-black border border-white/15 rounded-xl py-4 pl-12 pr-16 text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-white/50 transition-all text-sm"
                 />
                 <button

@@ -190,11 +190,11 @@ export function Timeline() {
                     >
                       {/* Minimal Dark Card */}
                       <PremiumCard
-                        className="text-left transition-all duration-300 group cursor-pointer !p-0 overflow-hidden bg-[#0a0a0a] border-white/10 hover:border-white/25 shadow-xl"
+                        className="text-left transition-all duration-300 group cursor-pointer !p-0 overflow-hidden bg-[var(--color-surface)] border-[var(--color-border)] hover:border-[var(--color-primary)]/25 shadow-xl"
                         onClick={() => openModal(exp)}
                       >
                         {/* Thin accent line at top */}
-                        <div className="h-[2px] w-full bg-white/20" />
+                        <div className="h-[2px] w-full bg-[var(--color-border)]" />
 
                         <div className="flex items-stretch p-6 md:p-7">
                           {/* Content body */}
@@ -333,7 +333,7 @@ export function Timeline() {
             {/* Documents */}
             <div className="flex flex-wrap gap-3 pt-6 border-t border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)]">
               {isValidDocLink((selectedExperience.expanded as any).certificate) && (
-                <a href={(selectedExperience.expanded as any).certificate} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-[var(--color-primary)] text-white rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-[var(--color-primary)]/80 transition-colors">
+                <a href={(selectedExperience.expanded as any).certificate} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-[var(--color-primary)] text-[var(--color-background)] rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-[var(--color-primary)]/80 transition-colors">
                   <Award className="w-4 h-4" /> View Certificate
                 </a>
               )}

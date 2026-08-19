@@ -18,6 +18,10 @@ export function Drone({ onClick, isHovered, onMouseEnter, onMouseLeave }: DroneP
       initial={{ scale: 0, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 200, damping: 20 }}
+      role="button"
+      tabIndex={0}
+      aria-label="Open R.AI assistant"
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } }}
     >
       {/* Outer Glow / Halo — Subtle at rest, prominent on hover */}
       <motion.div

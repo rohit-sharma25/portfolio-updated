@@ -33,7 +33,7 @@ export function About() {
 
 
   return (
-    <section id="about" className="relative py-28 md:py-36 border-t border-white/10 bg-[#050505] text-white overflow-hidden">
+    <section id="about" className="relative py-28 md:py-36 border-t border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-main)] overflow-hidden">
       <div className="container max-w-7xl mx-auto px-6">
 
         {/* ── Split Panel Layout ── */}
@@ -84,7 +84,7 @@ export function About() {
             >
               <button
                 onClick={() => setIsBadgeOpen((v) => !v)}
-                className="group relative inline-flex items-center gap-3 px-6 py-3 rounded-full bg-[#111111] border border-white/12 text-white text-sm font-medium tracking-wide hover:border-white/30 hover:bg-[#1a1a1a] transition-all duration-300 cursor-pointer shadow-[0_2px_16px_rgba(0,0,0,0.6)] hover:shadow-[0_4px_24px_rgba(255,255,255,0.06)] hover:-translate-y-0.5"
+                className="group relative inline-flex items-center gap-3 px-6 py-3 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-main)] text-sm font-medium tracking-wide hover:border-[var(--color-primary)]/30 transition-all duration-300 cursor-pointer shadow-[0_2px_16px_rgba(0,0,0,0.1)] hover:shadow-[0_4px_24px_rgba(0,0,0,0.15)] hover:-translate-y-0.5"
               >
                 <CreditCard className="w-4 h-4 text-white/60 group-hover:text-white transition-colors duration-300" />
                 <span>{isBadgeOpen ? 'Hide Conference Badge' : 'Show Conference Badge'}</span>

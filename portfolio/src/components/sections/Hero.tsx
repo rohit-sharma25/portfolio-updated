@@ -34,6 +34,7 @@ function SocialIcon({ href, label, children, delay }: {
       target={href.startsWith('mailto') ? undefined : '_blank'}
       rel="noopener noreferrer"
       aria-label={label}
+      data-lenis-prevent
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] }}
@@ -83,14 +84,19 @@ function FilmGrain() {
 
     let frame = 0;
     const loop = () => {
+      // Pause when tab hidden
+      if (document.visibilityState === 'hidden') {
+        animId = requestAnimationFrame(loop);
+        return;
+      }
       frame++;
-      if (frame % 4 === 0) {
+      if (frame % 6 === 0) { // Reduced from every 4th to every 6th frame
         const imgData = ctx.createImageData(SIZE, SIZE);
         const d = imgData.data;
         for (let i = 0; i < d.length; i += 4) {
           const v = Math.random() * 255;
           d[i] = v; d[i + 1] = v; d[i + 2] = v;
-          d[i + 3] = 13; // very faint
+          d[i + 3] = 13;
         }
         ctx.putImageData(imgData, 0, 0);
       }
@@ -127,25 +133,51 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
   const containerY = useTransform(scrollY, [0, 700], [0, 80]);
   const portraitY = useTransform(scrollY, [0, 700], [0, 40]);
 
-  // Soft cursor spotlight
-  const [cursor, setCursor] = useState({ x: 50, y: 50 });
-  const onMouseMove = useCallback((e: MouseEvent) => {
-    setCursor({
-      x: (e.clientX / window.innerWidth) * 100,
-      y: (e.clientY / window.innerHeight) * 100,
-    });
-  }, []);
+  // Soft cursor spotlight — uses ref + rAF instead of setState to avoid re-renders
+  const spotlightRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    window.addEventListener('mousemove', onMouseMove);
-    return () => window.removeEventListener('mousemove', onMouseMove);
-  }, [onMouseMove]);
+    let rafId: number;
+    const onMouseMove = (e: MouseEvent) => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(() => {
+          if (spotlightRef.current) {
+            const x = (e.clientX / window.innerWidth) * 100;
+            const y = (e.clientY / window.innerHeight) * 100;
+            spotlightRef.current.style.background =
+              `radial-gradient(650px circle at ${x}% ${y}%, rgba(255,255,255,0.028), transparent 52%)`;
+          }
+          rafId = 0;
+        });
+      }
+    };
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   // CTA hover states
   const [primaryHover, setPrimaryHover] = useState(false);
   const [secondaryHover, setSecondaryHover] = useState(false);
+  // cursor state removed — spotlight uses ref + rAF for zero re-renders
 
   // Mobile nav menu
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
+
+  // ESC to close mobile menu
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+        mobileMenuTriggerRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [mobileMenuOpen]);
 
   return (
     <section
@@ -169,10 +201,11 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
 
       {/* ── Soft cursor spotlight ── */}
       <div
+        ref={spotlightRef}
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none z-[2]"
         style={{
-          background: `radial-gradient(650px circle at ${cursor.x}% ${cursor.y}%, rgba(255,255,255,0.028), transparent 52%)`,
+          background: 'radial-gradient(650px circle at 50% 50%, rgba(255,255,255,0.028), transparent 52%)',
           transition: 'background 0.7s ease-out',
         }}
       />
@@ -223,9 +256,11 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
         <div className="flex items-center gap-2.5">
           {/* Mobile hamburger */}
           <motion.button
+            ref={mobileMenuTriggerRef}
             onClick={() => setMobileMenuOpen((o) => !o)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.4 }}
@@ -283,6 +318,8 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
+              id="mobile-nav"
+              role="menu"
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
@@ -294,7 +331,8 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
                   <a
                     key={item.href}
                     href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
+                    role="menuitem"
+                    onClick={() => { setMobileMenuOpen(false); mobileMenuTriggerRef.current?.focus(); }}
                     className="flex items-center justify-between py-3.5 text-[12px] uppercase tracking-[0.20em] font-medium text-white/60 hover:text-white"
                     style={{ fontFamily: "'Clash Display', sans-serif", transition: 'color 0.28s ease' }}
                   >
@@ -397,7 +435,7 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
               transition={{ duration: 1.5, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
               className="absolute inset-x-0 top-0 bottom-0 flex items-start md:items-end justify-center z-10 pointer-events-none"
             >
-              <h1 className="sr-only">Rohit Sharma — AI Engineer &amp; Full Stack Architect</h1>
+              <h1 className="sr-only">Rohit Sharma — Computer Science Student | AI &amp; Technology</h1>
               {/* Breathing container — very subtle 9s loop, imperceptible */}
               <motion.div
                 animate={{ scale: [1, 1.008, 1] }}

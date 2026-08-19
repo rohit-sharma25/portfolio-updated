@@ -87,7 +87,7 @@ export function CapabilityModal({ capability, onClose }: CapabilityModalProps) {
                         onClick={() => setSelectedTech(tech)}
                         className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 ${
                           selectedTech?.name === tech.name 
-                            ? 'bg-[var(--color-primary)] text-white shadow-lg shadow-[var(--color-primary)]/20' 
+                            ? 'bg-[var(--color-primary)] text-[var(--color-background)] shadow-lg shadow-[var(--color-primary)]/20' 
                             : 'bg-[color-mix(in_srgb,var(--color-text-main)_5%,transparent)] hover:bg-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] text-[var(--color-text-main)]'
                         }`}
                       >
@@ -137,7 +137,7 @@ export function CapabilityModal({ capability, onClose }: CapabilityModalProps) {
                         onClick={() => setSelectedTech(tech)}
                         className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 ${
                           selectedTech?.name === tech.name 
-                            ? 'bg-[#22D3EE] text-white shadow-lg shadow-[#22D3EE]/20' 
+                            ? 'bg-[#22D3EE] text-[#050505] shadow-lg shadow-[#22D3EE]/20' 
                             : 'bg-[color-mix(in_srgb,var(--color-text-main)_5%,transparent)] hover:bg-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] text-[var(--color-text-main)]'
                         }`}
                       >

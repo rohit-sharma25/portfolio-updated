@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ExternalLink, Code2 } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, useCallback, type ReactNode } from 'react';
 
 export interface CaseStudySection {
   title: string;
@@ -31,25 +31,53 @@ interface FullScreenCaseStudyProps {
 }
 
 export function FullScreenCaseStudy({ isOpen, onClose, project }: FullScreenCaseStudyProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     if (isOpen) {
+      previousFocusRef.current = document.activeElement as HTMLElement;
       document.body.style.overflow = 'hidden';
+      setTimeout(() => closeButtonRef.current?.focus(), 100);
     } else {
       document.body.style.overflow = '';
+      previousFocusRef.current?.focus();
     }
     return () => { document.body.style.overflow = ''; };
   }, [isOpen]);
+
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') { onClose(); return; }
+    if (e.key !== 'Tab' || !containerRef.current) return;
+    const focusable = containerRef.current.querySelectorAll<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+    } else {
+      if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  }, [onClose]);
 
   return (
     <AnimatePresence>
       {isOpen && project && (
         <motion.div
+          ref={containerRef}
           initial={{ opacity: 0, y: "100%" }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: "100%" }}
           transition={{ type: "spring", damping: 25, stiffness: 200 }}
           className="fixed inset-0 z-[100] bg-[var(--color-background)] overflow-y-auto"
           data-lenis-prevent="true"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${project.title} case study`}
+          onKeyDown={handleKeyDown}
         >
           {/* Subtle Ambient Background for the case study */}
           <div 
@@ -61,7 +89,9 @@ export function FullScreenCaseStudy({ isOpen, onClose, project }: FullScreenCase
 
           <div className="sticky top-0 z-50 flex justify-end p-6 bg-gradient-to-b from-[var(--color-background)] via-[var(--color-background)] to-transparent pointer-events-none">
             <button
+              ref={closeButtonRef}
               onClick={onClose}
+              aria-label="Close case study"
               className="pointer-events-auto p-4 rounded-full bg-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] backdrop-blur-md text-[var(--color-text-main)] hover:bg-[color-mix(in_srgb,var(--color-text-main)_20%,transparent)] transition-all shadow-lg"
             >
               <X className="w-6 h-6" />
@@ -91,15 +121,23 @@ export function FullScreenCaseStudy({ isOpen, onClose, project }: FullScreenCase
               </p>
               
               <div className="flex gap-4 mb-16">
-                {project.liveUrl && project.liveUrl !== '#' && (
-                  <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="px-6 py-3 bg-[var(--color-primary)] text-white rounded-full font-medium text-sm flex items-center gap-2 hover:bg-[var(--color-primary)]/80 transition-colors shadow-lg shadow-[var(--color-primary)]/20">
+                {project.liveUrl && project.liveUrl !== '#' ? (
+                  <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="px-6 py-3 bg-[var(--color-primary)] text-[var(--color-background)] rounded-full font-medium text-sm flex items-center gap-2 hover:bg-[var(--color-primary)]/80 transition-colors shadow-lg shadow-[var(--color-primary)]/20">
                     <ExternalLink className="w-4 h-4" /> Live Demo
                   </a>
+                ) : (
+                  <span className="px-6 py-3 bg-[var(--color-surface)] text-[var(--color-text-muted)]/50 border border-[var(--color-border)] rounded-full font-medium text-sm flex items-center gap-2 cursor-default" aria-disabled="true">
+                    <ExternalLink className="w-4 h-4 text-[var(--color-text-muted)]/30" /> Live Demo · Coming Soon
+                  </span>
                 )}
-                {project.githubUrl && project.githubUrl !== '#' && (
+                {project.githubUrl && project.githubUrl !== '#' ? (
                   <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="px-6 py-3 bg-transparent text-[var(--color-text-main)] border border-[var(--color-text-main)]/20 rounded-full font-medium text-sm flex items-center gap-2 hover:bg-[var(--color-text-main)]/5 transition-colors">
                     <Code2 className="w-4 h-4" /> View Source
                   </a>
+                ) : (
+                  <span className="px-6 py-3 bg-transparent text-[var(--color-text-muted)]/50 border border-[var(--color-border)] rounded-full font-medium text-sm flex items-center gap-2 cursor-default" aria-disabled="true">
+                    <Code2 className="w-4 h-4 text-[var(--color-text-muted)]/30" /> View Source · Coming Soon
+                  </span>
                 )}
               </div>
             </motion.div>

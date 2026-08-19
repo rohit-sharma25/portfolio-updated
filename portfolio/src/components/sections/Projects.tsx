@@ -66,11 +66,11 @@ function ProjectCard({ project, index, onOpenCaseStudy }: { project: Project; in
         onMouseLeave={handleMouseLeave}
         animate={{ rotateX: rotation.x, rotateY: rotation.y }}
         transition={{ type: 'spring', stiffness: 220, damping: 20 }}
-        className="relative rounded-3xl overflow-hidden border border-white/10 bg-[#0a0a0a] hover:border-white/25 transition-all duration-500 h-full flex flex-col justify-between shadow-xl hover:shadow-[0_15px_40px_rgba(0,0,0,0.9)]"
+        className="relative rounded-3xl overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/25 transition-all duration-500 h-full flex flex-col justify-between shadow-xl hover:shadow-[0_15px_40px_rgba(0,0,0,0.15)]"
         style={{ transformStyle: 'preserve-3d', perspective: 1000 }}
       >
         {/* Large Screenshot Image Area */}
-        <div className="relative h-60 md:h-64 overflow-hidden bg-black/60 border-b border-white/10 group">
+        <div className="relative h-60 md:h-64 overflow-hidden bg-[var(--color-secondary)] border-b border-[var(--color-border)] group">
           {project.imageUrl ? (
             <img
               src={project.imageUrl}
@@ -79,13 +79,13 @@ function ProjectCard({ project, index, onOpenCaseStudy }: { project: Project; in
               loading="lazy"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-[#111]">
-              <LayoutTemplate className="w-12 h-12 text-white/20" />
+            <div className="w-full h-full flex items-center justify-center bg-[var(--color-secondary)]">
+              <LayoutTemplate className="w-12 h-12 text-[var(--color-text-muted)]/20" />
             </div>
           )}
           {/* Role Tag */}
           {project.role && (
-            <span className="absolute top-4 left-4 z-20 px-3.5 py-1 rounded-full text-[10px] font-mono tracking-widest uppercase bg-black/80 border border-white/15 text-white/80 backdrop-blur-md">
+            <span className="absolute top-4 left-4 z-20 px-3.5 py-1 rounded-full text-[10px] font-mono tracking-widest uppercase bg-[var(--color-surface)]/80 border border-[var(--color-border)] text-[var(--color-text-main)]/80 backdrop-blur-md">
               {project.role}
             </span>
           )}
@@ -93,11 +93,10 @@ function ProjectCard({ project, index, onOpenCaseStudy }: { project: Project; in
 
         {/* Content & Apple-style minimal typography */}
         <div className="p-6 md:p-7 flex flex-col justify-between flex-1">
-          <div>
-            <h3 className="text-xl font-medium text-white mb-2 font-heading tracking-tight group-hover:text-white/90 transition-colors">
+          <div>              <h3 className="text-xl font-medium text-[var(--color-text-main)] mb-2 font-heading tracking-tight group-hover:text-[var(--color-primary)] transition-colors">
               {project.title}
             </h3>
-            <p className="text-white/60 text-xs md:text-sm leading-relaxed mb-6 font-body line-clamp-2">
+            <p className="text-[var(--color-text-muted)] text-xs md:text-sm leading-relaxed mb-6 font-body line-clamp-2">
               {project.desc}
             </p>
           </div>
@@ -106,33 +105,43 @@ function ProjectCard({ project, index, onOpenCaseStudy }: { project: Project; in
           <div className="flex items-center gap-3 pt-2">
             <button
               onClick={() => onOpenCaseStudy(project)}
-              className="px-5 py-2.5 rounded-full text-xs font-medium bg-white text-black hover:bg-white/90 shadow-sm transition-all duration-300 transform hover:-translate-y-0.5 cursor-pointer"
+              className="px-5 py-2.5 rounded-full text-xs font-medium bg-[var(--color-primary)] text-[var(--color-background)] hover:opacity-90 shadow-sm transition-all duration-300 transform hover:-translate-y-0.5 cursor-pointer"
             >
               View Details
             </button>
 
-            {liveHref && (
+            {liveHref ? (
               <a
                 href={liveHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-medium border border-white/20 text-white hover:border-white/50 hover:bg-white/5 transition-all duration-300 transform hover:-translate-y-0.5"
+                className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-medium border border-[var(--color-border)] text-[var(--color-text-main)] hover:border-[var(--color-primary)]/50 hover:bg-[var(--color-primary)]/5 transition-all duration-300 transform hover:-translate-y-0.5"
               >
-                <ExternalLink className="w-3.5 h-3.5 text-white/80" />
+                <ExternalLink className="w-3.5 h-3.5 text-[var(--color-text-muted)]" />
                 <span>Live</span>
               </a>
+            ) : (
+              <span className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-medium border border-[var(--color-border)] text-[var(--color-text-muted)]/50 cursor-default" aria-disabled="true">
+                <ExternalLink className="w-3.5 h-3.5 text-[var(--color-text-muted)]/30" />
+                <span>Coming Soon</span>
+              </span>
             )}
 
-            {githubHref && (
+            {githubHref ? (
               <a
                 href={githubHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-medium text-white/50 hover:text-white transition-colors ml-auto"
+                className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition-colors ml-auto"
               >
                 <Code2 className="w-3.5 h-3.5" />
                 <span>Code</span>
               </a>
+            ) : (
+              <span className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-medium text-[var(--color-text-muted)]/50 cursor-default ml-auto" aria-disabled="true">
+                <Code2 className="w-3.5 h-3.5 text-[var(--color-text-muted)]/30" />
+                <span>Coming Soon</span>
+              </span>
             )}
           </div>
         </div>
@@ -354,15 +363,15 @@ export function Projects() {
                 whileTap={{ scale: 0.97 }}
                 className={`px-5 py-2 rounded-full text-xs font-mono tracking-widest uppercase transition-all duration-300 cursor-pointer ${
                   isActive
-                    ? 'bg-white text-black border border-white shadow-[0_4px_20px_rgba(255,255,255,0.2)]'
-                    : 'bg-transparent text-white/60 border border-white/15 hover:border-white/40 hover:text-white hover:bg-white/5'
+                    ? 'bg-[var(--color-primary)] text-[var(--color-background)] border border-[var(--color-primary)] shadow-[0_4px_20px_rgba(0,0,0,0.1)]'
+                    : 'bg-transparent text-[var(--color-text-muted)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 hover:text-[var(--color-text-main)] hover:bg-[var(--color-primary)]/5'
                 }`}
               >
                 {tag}
               </motion.button>
             );
           })}
-          <span className="ml-auto text-xs font-mono text-white/40 tabular-nums tracking-wider">
+          <span className="ml-auto text-xs font-mono text-[var(--color-text-muted)] tabular-nums tracking-wider">
             {filteredProjects.length} / {MAIN_PROJECTS.length} SHOWN
           </span>
         </div>
@@ -448,17 +457,25 @@ export function Projects() {
               </div>
             )}
             <div className="pt-5 border-t border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] flex gap-3 flex-wrap">
-              {isValidLink(modalState.project.liveUrl) && (
+              {isValidLink(modalState.project.liveUrl) ? (
                 <a href={modalState.project.liveUrl} target="_blank" rel="noopener noreferrer"
-                  className="px-4 py-2 bg-[var(--color-primary)] text-white rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-[var(--color-primary)]/80 transition-colors">
+                  className="px-4 py-2 bg-[var(--color-primary)] text-[var(--color-background)] rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-[var(--color-primary)]/80 transition-colors">
                   <ExternalLink className="w-4 h-4" /> Live Demo
                 </a>
+              ) : (
+                <span className="px-4 py-2 bg-[var(--color-surface)] text-[var(--color-text-muted)]/50 border border-[var(--color-border)] rounded-lg font-medium text-sm flex items-center gap-2 cursor-default" aria-disabled="true">
+                  <ExternalLink className="w-4 h-4 text-[var(--color-text-muted)]/30" /> Live Demo · Coming Soon
+                </span>
               )}
-              {isValidLink(modalState.project.githubUrl) && (
+              {isValidLink(modalState.project.githubUrl) ? (
                 <a href={modalState.project.githubUrl} target="_blank" rel="noopener noreferrer"
                   className="px-4 py-2 bg-transparent text-[var(--color-text-main)] border border-[var(--color-text-main)]/20 rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-[var(--color-text-main)]/5 transition-colors">
                   <Code2 className="w-4 h-4" /> View Code
                 </a>
+              ) : (
+                <span className="px-4 py-2 bg-transparent text-[var(--color-text-muted)]/50 border border-[var(--color-border)] rounded-lg font-medium text-sm flex items-center gap-2 cursor-default" aria-disabled="true">
+                  <Code2 className="w-4 h-4 text-[var(--color-text-muted)]/30" /> View Code · Coming Soon
+                </span>
               )}
             </div>
           </div>

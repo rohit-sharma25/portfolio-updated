@@ -48,9 +48,9 @@ export function MacDock({ onOpenCommandPalette }: MacDockProps) {
             onMouseLeave={() => mouseX.set(Infinity)}
           className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 pt-2.5 pb-3 sm:py-3 rounded-2xl backdrop-blur-2xl shadow-2xl border"
             style={{
-              background: 'rgba(10,10,12,0.85)',
-              borderColor: 'rgba(255,255,255,0.09)',
-              boxShadow: '0 8px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06)',
+              background: 'var(--color-surface)',
+              borderColor: 'var(--color-border)',
+              boxShadow: '0 8px 40px rgba(0,0,0,0.15)',
             }}
           >
             {navItems.map((item, i) => (

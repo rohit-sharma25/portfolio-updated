@@ -11,10 +11,10 @@ interface SEOProps {
 }
 
 const BASE_URL = 'https://rohit-sharma.dev';
-const DEFAULT_TITLE = 'Rohit Sharma - AI Engineer & Full Stack Architect';
+const DEFAULT_TITLE = 'Rohit Sharma — Computer Science Student | AI & Technology';
 const DEFAULT_DESCRIPTION =
-  'Building intelligent digital products that solve real-world problems. AI-powered systems, modern web applications, and scalable products by Rohit Sharma.';
-const DEFAULT_OG_IMAGE = `${BASE_URL}/og-image.png`;
+  'Computer Science student building AI-powered products and real-world software. Exploring intelligent systems, full-stack development, and freelance work at ASTRA.';
+const DEFAULT_OG_IMAGE = `${BASE_URL}/og-image.svg`;
 
 export function SEO({
   title,
@@ -52,7 +52,7 @@ export function SEO({
       {/* Additional SEO */}
       <meta name="robots" content="index, follow" />
       <meta name="author" content="Rohit Sharma" />
-      <meta name="keywords" content="AI Engineer, Full Stack Developer, Machine Learning, RAG, NLP, React, TypeScript, Python, Portfolio" />
+      <meta name="keywords" content="Rohit Sharma, Computer Science Student, AI, Machine Learning, Software Developer, Python, React, Portfolio" />
 
       {/* JSON-LD Structured Data */}
       {jsonLd && (
@@ -70,7 +70,7 @@ export function personStructuredData() {
     name: 'Rohit Sharma',
     givenName: 'Rohit',
     familyName: 'Sharma',
-    jobTitle: 'AI Engineer & Full Stack Architect',
+    jobTitle: 'Computer Science Student',
     description: DEFAULT_DESCRIPTION,
     url: BASE_URL,
     sameAs: [
@@ -82,11 +82,10 @@ export function personStructuredData() {
     knowsAbout: [
       'Artificial Intelligence',
       'Machine Learning',
+      'Software Development',
       'Full Stack Development',
-      'RAG Pipelines',
-      'Natural Language Processing',
-      'System Architecture',
-      'Product Development',
+      'Python',
+      'React',
     ],
   };
 }

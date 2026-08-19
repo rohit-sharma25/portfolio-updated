@@ -1,5 +1,4 @@
 import { motion } from 'framer-motion';
-import { MagneticButton } from '../ui/MagneticButton';
 import { Mail, ArrowUpRight, Code2, Briefcase, Camera, Download } from 'lucide-react';
 
 export function Contact({ resumeUrl }: { resumeUrl: string }) {
@@ -10,7 +9,7 @@ export function Contact({ resumeUrl }: { resumeUrl: string }) {
   ];
 
   return (
-    <section id="contact" className="relative py-28 md:py-40 bg-[#050505] text-white border-t border-white/10 overflow-hidden">
+    <section id="contact" className="relative py-28 md:py-40 bg-[var(--color-background)] text-[var(--color-text-main)] border-t border-[var(--color-border)] overflow-hidden" aria-label="Contact">
       <div className="container relative z-10 max-w-4xl mx-auto px-6 text-center">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -20,7 +19,7 @@ export function Contact({ resumeUrl }: { resumeUrl: string }) {
           className="space-y-8"
         >
           {/* Availability pill */}
-          <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-white/15 bg-white/5 backdrop-blur-md mb-2">
+          <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] backdrop-blur-md mb-2">
             <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span className="text-xs font-mono tracking-wider uppercase text-white/80">Available for new opportunities</span>
           </div>
@@ -31,27 +30,27 @@ export function Contact({ resumeUrl }: { resumeUrl: string }) {
           
           <div className="flex flex-wrap justify-center gap-3 mt-8 max-w-2xl mx-auto">
             {['Freelance Opportunities', 'Startup Collaborations', 'AI Projects', 'Software Development', 'Innovative Product Ideas'].map((item, i) => (
-              <span key={i} className="px-4 py-2 rounded-full bg-[#0a0a0a] border border-white/10 text-xs font-mono tracking-wider text-white/60">
+              <span key={i} className="px-4 py-2 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-xs font-mono tracking-wider text-[var(--color-text-muted)]">
                 {item}
               </span>
             ))}
           </div>
 
           <div className="pt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <MagneticButton
-              onClick={() => window.location.href = 'mailto:rohit.sharma.rnks@gmail.com'}
-              className="bg-white text-black font-medium px-8 py-4 rounded-full hover:bg-white/90 shadow-sm transition-all duration-300 transform hover:-translate-y-0.5 hover:shadow-[0_4px_25px_rgba(255,255,255,0.2)] w-full sm:w-auto text-base cursor-pointer"
+            <a
+              href="mailto:rohit.sharma.rnks@gmail.com"
+              className="flex items-center justify-center gap-2 rounded-full font-medium px-8 py-4 w-full sm:w-auto text-base transform hover:-translate-y-0.5 transition-all duration-300 cursor-pointer bg-white text-black hover:bg-white/90 shadow-sm hover:shadow-[0_4px_25px_rgba(255,255,255,0.2)]"
+              data-lenis-prevent
             >
-              <span className="flex items-center justify-center gap-2">
-                <Mail className="w-4 h-4" />
-                Email Me
-              </span>
-            </MagneticButton>
+              <Mail className="w-4 h-4" />
+              Email Me
+            </a>
 
             <a
               href={resumeUrl}
               download
               className="flex items-center justify-center gap-2 rounded-full border border-white/20 bg-transparent text-white hover:border-white/50 hover:bg-white/5 transition-all duration-300 font-medium px-8 py-4 w-full sm:w-auto text-base transform hover:-translate-y-0.5"
+              data-lenis-prevent
             >
               <Download className="w-4 h-4 text-white/80" />
               Download Resume
@@ -60,6 +59,7 @@ export function Contact({ resumeUrl }: { resumeUrl: string }) {
             <a
               href="mailto:rohit.sharma.rnks@gmail.com?subject=Schedule%20a%20call"
               className="flex items-center gap-2 text-white/60 hover:text-white transition-colors py-3 font-medium text-sm group"
+              data-lenis-prevent
             >
               <span>Schedule a call</span>
               <ArrowUpRight className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
@@ -102,7 +102,7 @@ export function Contact({ resumeUrl }: { resumeUrl: string }) {
         </motion.div>
 
         {/* Footer Minimal Divider & Details */}
-        <motion.div 
+        <motion.footer 
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
@@ -137,7 +137,7 @@ export function Contact({ resumeUrl }: { resumeUrl: string }) {
               ))}
             </div>
           </div>
-        </motion.div>
+        </motion.footer>
       </div>
     </section>
   );

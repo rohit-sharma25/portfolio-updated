@@ -74,7 +74,7 @@ const PROJECTS_DATA: CinematicProject[] = [
     badge: 'Impact',
     problem: 'Patients in large hospitals often feel lost navigating departments, understanding prescriptions, and managing appointments.',
     imageUrl: '/sahayak.png',
-    liveUrl: 'https://aiimshospitalquery-bot-production.up.railway.app/',
+    liveUrl: '',
     githubUrl: 'https://github.com/rohit-sharma25/AIIMS_Hospital_Query-bot',
     bgGradient: 'rgba(255, 255, 255, 0.04)',
     metrics: [

@@ -50,7 +50,7 @@ const CERTIFICATIONS: Certification[] = [
     issuer: 'TechieHelp',
     category: 'Internships',
     date: 'August 2025',
-    url: 'https://drive.google.com/file/d/1chq6EzPkqUAk-4xyTCbHNTmMvgYHQ1m_/view?usp=sharing'
+    url: 'https://drive.google.com/file/d/1oJes43SiA_rawGPQp-cmhIf2mQLaIbx8/view?usp=sharing'
   },
   {
     id: 'cert-5',
@@ -74,7 +74,7 @@ const CERTIFICATIONS: Certification[] = [
     issuer: 'Google Cloud',
     category: 'Courses & Certs',
     date: 'June 2025',
-    url: 'https://drive.google.com/file/d/1oJes43SiA_rawGPQp-cmhIf2mQLaIbx8/view?usp=sharing'
+    url: 'https://drive.google.com/file/d/1chq6EzPkqUAk-4xyTCbHNTmMvgYHQ1m_/view?usp=sharing'
   },
   {
     id: 'cert-8',
@@ -118,22 +118,20 @@ export function Certifications() {
   };
 
   return (
-    <section id="certifications" className="relative py-28 md:py-36 border-t border-white/10 bg-[#050505] text-white overflow-hidden">
+    <section id="certifications" className="relative py-28 md:py-36 border-t border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-main)] overflow-hidden">
       <div className="container max-w-7xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
           <SectionHeading title="Learning Journey" subtitle="Certifications & Milestones" className="mb-0" />
           
-          <div className="flex gap-3">
-            <button 
-              onClick={scrollLeft}
-              className="p-3 rounded-full bg-[#0a0a0a] hover:bg-white/10 transition-all duration-300 border border-white/20 text-white cursor-pointer"
+          <div className="flex gap-3">              <button 
+                onClick={scrollLeft}
+                className="p-3 rounded-full bg-[var(--color-surface)] hover:bg-[var(--color-primary)]/10 transition-all duration-300 border border-[var(--color-border)] text-[var(--color-text-main)] cursor-pointer"
               aria-label="Scroll left"
             >
               <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button 
-              onClick={scrollRight}
-              className="p-3 rounded-full bg-[#0a0a0a] hover:bg-white/10 transition-all duration-300 border border-white/20 text-white cursor-pointer"
+            </button>              <button 
+                onClick={scrollRight}
+                className="p-3 rounded-full bg-[var(--color-surface)] hover:bg-[var(--color-primary)]/10 transition-all duration-300 border border-[var(--color-border)] text-[var(--color-text-main)] cursor-pointer"
               aria-label="Scroll right"
             >
               <ChevronRight className="w-5 h-5" />
@@ -151,8 +149,8 @@ export function Certifications() {
                 onClick={() => setActiveCategory(cat)}
                 className={`px-5 py-2.5 rounded-full text-xs font-mono tracking-widest uppercase transition-all duration-300 cursor-pointer ${
                   isActive
-                    ? 'bg-white text-black border border-white shadow-[0_4px_20px_rgba(255,255,255,0.2)]'
-                    : 'bg-transparent text-white/60 border border-white/15 hover:border-white/40 hover:text-white hover:bg-white/5'
+                    ? 'bg-[var(--color-primary)] text-[var(--color-background)] border border-[var(--color-primary)] shadow-[0_4px_20px_rgba(0,0,0,0.1)]'
+                    : 'bg-transparent text-[var(--color-text-muted)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 hover:text-[var(--color-text-main)] hover:bg-[var(--color-primary)]/5'
                 }`}
               >
                 {cat}
@@ -178,10 +176,10 @@ export function Certifications() {
                 key={cert.id}
                 className="relative min-w-[300px] md:min-w-[360px] flex-shrink-0 snap-start group"
               >
-                <div className="h-full p-7 rounded-3xl bg-[#0a0a0a] border border-white/10 transition-all duration-300 group-hover:border-white/25 group-hover:-translate-y-1 relative overflow-hidden flex flex-col justify-between shadow-xl">
+                <div className="h-full p-7 rounded-3xl bg-[var(--color-surface)] border border-[var(--color-border)] transition-all duration-300 group-hover:border-[var(--color-primary)]/25 group-hover:-translate-y-1 relative overflow-hidden flex flex-col justify-between shadow-xl">
                   
                   <div>
-                    <div className="w-12 h-12 rounded-2xl bg-black border border-white/15 flex items-center justify-center mb-6 group-hover:border-white/40 transition-all duration-300">
+                    <div className="w-12 h-12 rounded-2xl bg-[var(--color-background)] border border-[var(--color-border)] flex items-center justify-center mb-6 group-hover:border-[var(--color-primary)]/40 transition-all duration-300">
                       <Award className="w-6 h-6 text-white/70 group-hover:text-white transition-colors duration-300" />
                     </div>
 
