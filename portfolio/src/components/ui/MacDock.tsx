@@ -71,7 +71,7 @@ export function MacDock({ onOpenCommandPalette }: MacDockProps) {
             >
               <Command className="w-[46%] h-[46%]" />
               <span className="absolute -top-10 left-1/2 -translate-x-1/2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity border pointer-events-none"
-                style={{ background: 'rgba(18,18,22,0.95)', borderColor: 'rgba(255,255,255,0.1)' }}>
+                style={{ background: 'color-mix(in srgb, var(--color-surface) 95%, transparent)', borderColor: 'color-mix(in srgb, var(--color-text-main) 10%, transparent)' }}>
                 ⌘K
               </span>
             </motion.button>
@@ -127,7 +127,7 @@ function DockIcon({ mouseX, item, onNavigate }: { mouseX: any; item: { icon: Rea
       {/* Desktop hover tooltip */}
       <span
         className="absolute -top-10 left-1/2 -translate-x-1/2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border max-sm:hidden"
-        style={{ background: 'rgba(18,18,22,0.95)', borderColor: 'rgba(255,255,255,0.1)' }}
+        style={{ background: 'color-mix(in srgb, var(--color-surface) 95%, transparent)', borderColor: 'color-mix(in srgb, var(--color-text-main) 10%, transparent)' }}
       >
         {item.label}
       </span>
@@ -137,7 +137,7 @@ function DockIcon({ mouseX, item, onNavigate }: { mouseX: any; item: { icon: Rea
         className={`absolute -top-10 left-1/2 -translate-x-1/2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap transition-opacity duration-200 pointer-events-none border sm:hidden ${
           showTooltip ? 'opacity-100' : 'opacity-0'
         }`}
-        style={{ background: 'rgba(18,18,22,0.95)', borderColor: 'rgba(255,255,255,0.1)' }}
+        style={{ background: 'color-mix(in srgb, var(--color-surface) 95%, transparent)', borderColor: 'color-mix(in srgb, var(--color-text-main) 10%, transparent)' }}
       >
         {item.label}
       </span>

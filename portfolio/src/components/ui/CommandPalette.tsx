@@ -100,7 +100,7 @@ export function CommandPalette({ isOpen, setIsOpen }: CommandPaletteProps) {
             }}
           >
             {/* Search Input */}
-            <div className="flex items-center gap-3 px-5 py-4 border-b" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
+            <div className="flex items-center gap-3 px-5 py-4 border-b border-[color-mix(in_srgb,var(--color-text-main)_7%,transparent)]">
               <Search className="w-5 h-5 text-[var(--color-text-muted)] shrink-0" />
               <input
                 ref={inputRef}
@@ -116,7 +116,7 @@ export function CommandPalette({ isOpen, setIsOpen }: CommandPaletteProps) {
             </div>
 
             {/* Results */}
-            <div className="p-2 max-h-[360px] overflow-y-auto">
+            <div className="p-2 max-h-[360px] overflow-y-auto" data-lenis-prevent>
               {filtered.length === 0 ? (
                 <div className="py-12 text-center text-sm text-[color-mix(in_srgb,var(--color-text-main)_30%,transparent)] font-body">No results for "{query}"</div>
               ) : (
@@ -149,9 +149,9 @@ export function CommandPalette({ isOpen, setIsOpen }: CommandPaletteProps) {
             {/* Footer hint */}
             <div className="px-5 py-3 border-t flex items-center gap-3 text-[11px] text-[color-mix(in_srgb,var(--color-text-main)_20%,transparent)] font-mono"
               style={{ borderColor: 'color-mix(in srgb, var(--color-text-main) 6%, transparent)' }}>
-              <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded border border-white/10 bg-white/5">↑↓</kbd> navigate</span>
-              <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded border border-white/10 bg-white/5">↵</kbd> open</span>
-              <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded border border-white/10 bg-white/5">esc</kbd> close</span>
+              <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] bg-[color-mix(in_srgb,var(--color-text-main)_5%,transparent)]">↑↓</kbd> navigate</span>
+              <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] bg-[color-mix(in_srgb,var(--color-text-main)_5%,transparent)]">↵</kbd> open</span>
+              <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] bg-[color-mix(in_srgb,var(--color-text-main)_5%,transparent)]">esc</kbd> close</span>
               <div className="ml-auto flex items-center gap-1">
                 <Command className="w-3 h-3" />
                 <span>K to toggle</span>

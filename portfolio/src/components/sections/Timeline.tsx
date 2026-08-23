@@ -40,8 +40,8 @@ export function Timeline() {
         technologies: ['HTML', 'CSS', 'JavaScript', 'React', 'Tailwind CSS', 'Git'],
         skillsLearned: 'Agile workflows, Component Architecture, State Management, CSS optimizations.',
         reflection: 'This internship taught me that building for production is very different from building personal projects. It honed my attention to detail and taught me how to collaborate effectively within a fast-paced development team.',
-        certificate: '#',
-        offerLetter: '#'
+        certificate: '/certificates/certificate-techi.jpg',
+        offerLetter: '/certificates/Techiehelp_OfferLetter.pdf'
       }
     },
     {
@@ -60,7 +60,8 @@ export function Timeline() {
         team: '4 Members (Frontend, Backend, UI/UX, Presentation)',
         technologies: ['React', 'Node.js', 'MongoDB', 'Express', 'Maps API'],
         outcome: 'Delivered a fully functional MVP within 24 hours, receiving praise for UI/UX and practical applicability.',
-        futureScope: 'Integrating AI to automatically route complaints to the correct departmental official based on image analysis of the issue.'
+        futureScope: 'Integrating AI to automatically route complaints to the correct departmental official based on image analysis of the issue.',
+        certificate: '/certificates/Sunhack-Certificate.png'
       }
     },
     {
@@ -77,7 +78,8 @@ export function Timeline() {
         technologies: ['Python', 'TensorFlow', 'PyTorch', 'Scikit-Learn', 'Pandas'],
         skillsLearned: 'Deep Learning Architectures, Model Optimization, Data Wrangling, API Deployment.',
         reflection: 'This experience completely changed my perspective on data. I realized that the quality of data and the preprocessing pipeline are just as important, if not more so, than the model architecture itself.',
-        certificate: '#'
+        certificate: '#',
+        offerLetter: '/certificates/Enginow_offerletter.jpg'
       }
     },
     {
@@ -96,7 +98,8 @@ export function Timeline() {
         team: '3 Members',
         technologies: ['React Native', 'Node.js', 'Python', 'MongoDB', 'WebSockets'],
         outcome: 'Successfully demonstrated real-time tracking and intelligent matching capabilities.',
-        futureScope: 'Predictive maintenance alerts based on vehicle OBD-II port data to prevent breakdowns before they occur.'
+        futureScope: 'Predictive maintenance alerts based on vehicle OBD-II port data to prevent breakdowns before they occur.',
+        certificate: '/certificates/SABKA-AI.png'
       }
     },
     {
@@ -115,7 +118,8 @@ export function Timeline() {
         team: '4 Members',
         technologies: ['Next.js', 'Node.js', 'PostgreSQL', 'Chart.js', 'Tailwind CSS'],
         outcome: 'Built a polished, consumer-ready FinTech dashboard application.',
-        futureScope: 'Automated receipt parsing using OCR and auto-categorization of expenses.'
+        futureScope: 'Automated receipt parsing using OCR and auto-categorization of expenses.',
+        certificate: '/certificates/reckon-certificate.jpeg'
       }
     },
     {
@@ -132,7 +136,8 @@ export function Timeline() {
         technologies: ['Generative AI', 'LLMs', 'Prompt Engineering', 'LangChain', 'OpenAI API'],
         skillsLearned: 'AI Product Strategy, RAG Implementation, Prompt Engineering, Market Positioning.',
         reflection: 'Working at the bleeding edge of Generative AI taught me how to bridge the gap between abstract AI capabilities and concrete, marketable product solutions. It transformed me from an engineer into a product thinker.',
-        offerLetter: '#'
+        offerLetter: '/certificates/SIN-offer.pdf',
+        certificate: '/certificates/SIN-certificate.png'
       }
     }
   ];
@@ -157,9 +162,9 @@ export function Timeline() {
 
         <div className="relative mt-12 pl-8 md:pl-0">
           {/* Minimal White Progress Line */}
-          <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-px bg-white/10 -translate-x-1/2">
+          <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-px bg-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] -translate-x-1/2">
             <motion.div 
-              className="absolute top-0 w-full bg-white/60 shadow-[0_0_12px_rgba(255,255,255,0.4)]"
+              className="absolute top-0 w-full bg-[color-mix(in_srgb,var(--color-text-main)_60%,transparent)] shadow-[0_0_12px_rgba(128,128,128,0.3)]"
               style={{ height: lineHeight }}
             />
           </div>
@@ -175,7 +180,7 @@ export function Timeline() {
                     whileInView={{ scale: 1 }}
                     viewport={{ once: true, margin: "-100px" }}
                     transition={{ type: "spring", stiffness: 300, damping: 22, delay: 0.15 }}
-                    className="absolute left-0 md:left-1/2 w-10 h-10 rounded-full bg-[#050505] border border-white/40 -translate-x-[20px] md:-translate-x-1/2 z-10 shadow-lg flex items-center justify-center text-white"
+                    className="absolute left-0 md:left-1/2 w-10 h-10 rounded-full bg-[var(--color-surface)] border border-[color-mix(in_srgb,var(--color-text-main)_40%,transparent)] -translate-x-[20px] md:-translate-x-1/2 z-10 shadow-lg flex items-center justify-center text-[var(--color-text-main)]"
                   >
                     {exp.icon}
                   </motion.div>
@@ -202,14 +207,14 @@ export function Timeline() {
                             {/* Badges row */}
                             <div className="flex flex-wrap items-center gap-2 mb-3">
                               {(exp as any).achievement && (
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono tracking-wider uppercase bg-white/10 text-white border border-white/20">
+                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono tracking-wider uppercase bg-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] text-[var(--color-text-main)] border border-[color-mix(in_srgb,var(--color-text-main)_20%,transparent)]">
                                   {(exp as any).achievement}
                                 </span>
                               )}
                               {exp.badges.map((badge, idx) => (
                                 <span
                                   key={idx}
-                                  className="px-2.5 py-0.5 rounded-full text-[10px] font-mono tracking-wider uppercase bg-white/5 text-white/70 border border-white/10"
+                                  className="px-2.5 py-0.5 rounded-full text-[10px] font-mono tracking-wider uppercase bg-[color-mix(in_srgb,var(--color-text-main)_5%,transparent)] text-[color-mix(in_srgb,var(--color-text-main)_70%,transparent)] border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)]"
                                 >
                                   {badge}
                                 </span>
@@ -217,26 +222,26 @@ export function Timeline() {
                             </div>
 
                             {/* Company / Project title */}
-                            <h3 className="text-lg md:text-xl font-medium font-heading text-white leading-tight mb-1 group-hover:text-white/90 transition-colors break-words">
+                            <h3 className="text-lg md:text-xl font-medium font-heading text-[var(--color-text-main)] leading-tight mb-1 transition-colors break-words">
                               {(exp as any).project ? (exp as any).project : exp.company}
                             </h3>
                             {(exp as any).project && (
-                              <p className="text-xs font-mono text-white/40 mb-2">
+                              <p className="text-xs font-mono text-[color-mix(in_srgb,var(--color-text-main)_40%,transparent)] mb-2">
                                 @ {exp.company}
                               </p>
                             )}
 
                             {/* Role + Duration */}
-                            <p className="text-xs text-white/60 mb-5">
-                              <span className="font-semibold text-white/90">
+                            <p className="text-xs text-[color-mix(in_srgb,var(--color-text-main)_60%,transparent)] mb-5">
+                              <span className="font-semibold text-[color-mix(in_srgb,var(--color-text-main)_90%,transparent)]">
                                 {exp.role}
                               </span>
-                              <span className="mx-2 text-white/20">·</span>
+                              <span className="mx-2 text-[color-mix(in_srgb,var(--color-text-main)_20%,transparent)]">·</span>
                               {exp.duration}
                             </p>
 
                             {/* CTA */}
-                            <div className="flex items-center gap-1.5 text-xs font-medium text-white/70 group-hover:text-white transition-colors">
+                            <div className="flex items-center gap-1.5 text-xs font-medium text-[color-mix(in_srgb,var(--color-text-main)_70%,transparent)] transition-colors">
                               <span>View full story</span>
                               <ChevronDown className="w-3.5 h-3.5 -rotate-90 group-hover:translate-x-1 transition-transform duration-200" />
                             </div>
@@ -332,15 +337,27 @@ export function Timeline() {
 
             {/* Documents */}
             <div className="flex flex-wrap gap-3 pt-6 border-t border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)]">
-              {isValidDocLink((selectedExperience.expanded as any).certificate) && (
-                <a href={(selectedExperience.expanded as any).certificate} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-[var(--color-primary)] text-[var(--color-background)] rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-[var(--color-primary)]/80 transition-colors">
-                  <Award className="w-4 h-4" /> View Certificate
-                </a>
+              {(selectedExperience.type === 'internship' || selectedExperience.type === 'hackathon') && (
+                isValidDocLink((selectedExperience.expanded as any).certificate) ? (
+                  <a href={(selectedExperience.expanded as any).certificate} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-[var(--color-primary)] text-[var(--color-background)] rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-[var(--color-primary)]/80 transition-colors">
+                    <Award className="w-4 h-4" /> View Certificate
+                  </a>
+                ) : (
+                  <span className="px-4 py-2 bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 text-[var(--color-text-muted)] rounded-lg font-medium text-sm flex items-center gap-2 cursor-default" aria-disabled="true">
+                    <Award className="w-4 h-4 text-[var(--color-text-muted)]/50" /> Certificate Coming Soon
+                  </span>
+                )
               )}
-              {isValidDocLink((selectedExperience.expanded as any).offerLetter) && (
-                <a href={(selectedExperience.expanded as any).offerLetter} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-transparent border border-[var(--color-text-main)]/20 text-[var(--color-text-main)] rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-[var(--color-text-main)]/5 transition-colors">
-                  <FileText className="w-4 h-4" /> View Offer Letter
-                </a>
+              {selectedExperience.type === 'internship' && (
+                isValidDocLink((selectedExperience.expanded as any).offerLetter) ? (
+                  <a href={(selectedExperience.expanded as any).offerLetter} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-transparent border border-[var(--color-text-main)]/20 text-[var(--color-text-main)] rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-[var(--color-text-main)]/5 transition-colors">
+                    <FileText className="w-4 h-4" /> View Offer Letter
+                  </a>
+                ) : (
+                  <span className="px-4 py-2 bg-transparent border border-[var(--color-text-main)]/10 text-[var(--color-text-muted)] rounded-lg font-medium text-sm flex items-center gap-2 cursor-default" aria-disabled="true">
+                    <FileText className="w-4 h-4 text-[var(--color-text-muted)]/30" /> Offer Letter Coming Soon
+                  </span>
+                )
               )}
             </div>
 

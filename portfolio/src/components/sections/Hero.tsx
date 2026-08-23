@@ -22,12 +22,14 @@ const LinkedInIcon = () => (
 );
 
 // Premium social icon with fill-on-hover micro-interaction
-function SocialIcon({ href, label, children, delay }: {
+function SocialIcon({ href, label, children, delay, theme }: {
   href: string;
   label: string;
   children: React.ReactNode;
   delay: number;
+  theme: 'dark' | 'light';
 }) {
+  const isLight = theme === 'light';
   return (
     <motion.a
       href={href}
@@ -42,25 +44,28 @@ function SocialIcon({ href, label, children, delay }: {
       whileTap={{ scale: 0.95 }}
       className="group relative w-10 h-10 rounded-full flex items-center justify-center overflow-hidden cursor-pointer"
       style={{
-        border: '1px solid rgba(255,255,255,0.20)',
-        background: 'rgba(255,255,255,0.03)',
+        border: isLight ? '1px solid rgba(0,0,0,0.18)' : '1px solid rgba(255,255,255,0.20)',
+        background: isLight ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.03)',
         willChange: 'transform',
       }}
     >
       {/* Fill on hover */}
       <span
-        className="absolute inset-0 bg-white opacity-0 group-hover:opacity-100 rounded-full"
+        className={`absolute inset-0 opacity-0 group-hover:opacity-100 rounded-full ${isLight ? 'bg-black' : 'bg-white'}`}
         style={{ transition: 'opacity 0.28s ease' }}
         aria-hidden="true"
       />
       {/* Icon — inverts on hover */}
-      <span className="relative z-10 text-white/60 group-hover:text-black" style={{ transition: 'color 0.28s ease' }}>
+      <span
+        className={`relative z-10 ${isLight ? 'text-black/60 group-hover:text-white' : 'text-white/60 group-hover:text-black'}`}
+        style={{ transition: 'color 0.28s ease' }}
+      >
         {children}
       </span>
       {/* Soft shadow on hover */}
       <span
         className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100"
-        style={{ boxShadow: '0 4px 16px rgba(255,255,255,0.10)', transition: 'opacity 0.28s ease' }}
+        style={{ boxShadow: isLight ? '0 4px 16px rgba(0,0,0,0.12)' : '0 4px 16px rgba(255,255,255,0.10)', transition: 'opacity 0.28s ease' }}
         aria-hidden="true"
       />
     </motion.a>
@@ -179,12 +184,19 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
     return () => window.removeEventListener('keydown', handleEsc);
   }, [mobileMenuOpen]);
 
+  const isLight = theme === 'light';
+
   return (
     <section
       ref={sectionRef}
       id="home"
-      className="relative w-full min-h-screen bg-black text-white overflow-hidden flex flex-col"
-      style={{ fontFamily: "'Clash Display', 'Inter', sans-serif" }}
+      className="relative w-full min-h-screen overflow-hidden flex flex-col"
+      style={{
+        fontFamily: "'Clash Display', 'Inter', sans-serif",
+        background: isLight ? '#F5F5F5' : '#050505',
+        color: isLight ? '#111111' : '#FFFFFF',
+        transition: 'background 0.5s ease, color 0.5s ease',
+      }}
     >
       {/* ── Subtle film grain texture ── */}
       <FilmGrain />
@@ -194,8 +206,10 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none z-[2]"
         style={{
-          background:
-            'linear-gradient(to bottom, rgba(5,5,5,0.72) 0%, transparent 15%, transparent 75%, rgba(5,5,5,0.92) 100%)',
+          background: isLight
+            ? 'linear-gradient(to bottom, rgba(245,245,245,0.72) 0%, transparent 15%, transparent 75%, rgba(245,245,245,0.92) 100%)'
+            : 'linear-gradient(to bottom, rgba(5,5,5,0.72) 0%, transparent 15%, transparent 75%, rgba(5,5,5,0.92) 100%)',
+          transition: 'background 0.5s ease',
         }}
       />
 
@@ -205,7 +219,9 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none z-[2]"
         style={{
-          background: 'radial-gradient(650px circle at 50% 50%, rgba(255,255,255,0.028), transparent 52%)',
+          background: isLight
+            ? 'radial-gradient(650px circle at 50% 50%, rgba(0,0,0,0.022), transparent 52%)'
+            : 'radial-gradient(650px circle at 50% 50%, rgba(255,255,255,0.028), transparent 52%)',
           transition: 'background 0.7s ease-out',
         }}
       />
@@ -222,8 +238,8 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
         {/* Logo */}
         <motion.a
           href="#home"
-          className="text-[13px] md:text-[14px] font-bold uppercase text-white"
-          style={{ fontFamily: "'Clash Display', sans-serif", letterSpacing: '0.24em' }}
+          className="text-[13px] md:text-[14px] font-bold uppercase"
+          style={{ fontFamily: "'Clash Display', sans-serif", letterSpacing: '0.24em', color: isLight ? '#111111' : '#FFFFFF' }}
           whileHover={{ opacity: 0.6, y: -1 }}
           transition={{ duration: 0.2, ease: 'easeOut' }}
         >
@@ -231,7 +247,10 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
         </motion.a>
 
         {/* Nav links — centered */}
-        <div className="hidden md:flex items-center gap-8 lg:gap-12 text-[11.5px] lg:text-[12px] uppercase tracking-[0.20em] font-medium text-white/45">
+        <div
+          className="hidden md:flex items-center gap-8 lg:gap-12 text-[11.5px] lg:text-[12px] uppercase tracking-[0.20em] font-medium"
+          style={{ color: isLight ? 'rgba(17,17,17,0.45)' : 'rgba(255,255,255,0.45)' }}
+        >
           {NAV_ITEMS.map((item, i) => (
             <motion.a
               key={item.label}
@@ -239,14 +258,14 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.08 + i * 0.07, ease: [0.16, 1, 0.3, 1] }}
-              className="relative group py-1 hover:text-white"
-              style={{ transition: 'color 0.28s ease' }}
-              whileHover={{ y: -1 }}
+              className="relative group py-1"
+              style={{ transition: 'color 0.28s ease', color: 'inherit' }}
+              whileHover={{ color: isLight ? '#111111' : '#FFFFFF', y: -1 } as any}
             >
               {item.label}
               <span
-                className="absolute bottom-0 left-0 h-[1px] w-0 bg-white/60 group-hover:w-full"
-                style={{ transition: 'width 0.28s ease' }}
+                className="absolute bottom-0 left-0 h-[1px] w-0 group-hover:w-full"
+                style={{ background: isLight ? 'rgba(17,17,17,0.5)' : 'rgba(255,255,255,0.6)', transition: 'width 0.28s ease' }}
               />
             </motion.a>
           ))}
@@ -267,16 +286,15 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
             whileTap={{ scale: 0.95 }}
             className="md:hidden relative w-10 h-10 rounded-full flex items-center justify-center cursor-pointer"
             style={{
-              border: '1px solid rgba(255,255,255,0.18)',
-              background: 'rgba(255,255,255,0.05)',
+              border: isLight ? '1px solid rgba(0,0,0,0.18)' : '1px solid rgba(255,255,255,0.18)',
+              background: isLight ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.05)',
               transition: 'border-color 0.3s ease, background 0.3s ease',
             }}
           >
             {mobileMenuOpen ? (
-              <X className="w-5 h-5 text-white/70" />
+              <X className={`w-5 h-5 ${isLight ? 'text-black/70' : 'text-white/70'}`} />
             ) : (
-              <Menu className="w-5 h-5 text-white/70" />
-            )}
+              <Menu className={`w-5 h-5 ${isLight ? 'text-black/70' : 'text-white/70'}`} />)}
           </motion.button>
 
           {/* Theme toggle — refined to feel like part of the nav */}
@@ -290,26 +308,26 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
           whileTap={{ scale: 0.96 }}
           className="relative w-[48px] h-[25px] rounded-full flex items-center px-[3px] cursor-pointer"
           style={{
-            border: '1px solid rgba(255,255,255,0.18)',
-            background: 'rgba(255,255,255,0.05)',
+            border: isLight ? '1px solid rgba(0,0,0,0.18)' : '1px solid rgba(255,255,255,0.18)',
+            background: isLight ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)',
             transition: 'border-color 0.3s ease, background 0.3s ease',
           }}
           onMouseEnter={(e) => {
             const el = e.currentTarget as HTMLButtonElement;
-            el.style.borderColor = 'rgba(255,255,255,0.38)';
-            el.style.background = 'rgba(255,255,255,0.08)';
+            el.style.borderColor = isLight ? 'rgba(0,0,0,0.38)' : 'rgba(255,255,255,0.38)';
+            el.style.background = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)';
           }}
           onMouseLeave={(e) => {
             const el = e.currentTarget as HTMLButtonElement;
-            el.style.borderColor = 'rgba(255,255,255,0.18)';
-            el.style.background = 'rgba(255,255,255,0.05)';
+            el.style.borderColor = isLight ? 'rgba(0,0,0,0.18)' : 'rgba(255,255,255,0.18)';
+            el.style.background = isLight ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)';
           }}
         >
           <motion.div
-            className="w-[18px] h-[18px] rounded-full bg-white"
+            className={`w-[18px] h-[18px] rounded-full ${isLight ? 'bg-black' : 'bg-white'}`}
             animate={{ x: theme === 'light' ? 21 : 0 }}
             transition={{ type: 'spring', stiffness: 500, damping: 32 }}
-            style={{ boxShadow: '0 1px 6px rgba(255,255,255,0.22)' }}
+            style={{ boxShadow: isLight ? '0 1px 6px rgba(0,0,0,0.22)' : '0 1px 6px rgba(255,255,255,0.22)' }}
           />
         </motion.button>
         </div>
@@ -324,7 +342,7 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute top-full left-0 right-0 md:hidden z-40 bg-black/95 backdrop-blur-xl border-b border-white/10"
+              className={`absolute top-full left-0 right-0 md:hidden z-40 backdrop-blur-xl ${isLight ? 'bg-white/95 border-b border-black/10' : 'bg-black/95 border-b border-white/10'}`}
             >
               <div className="flex flex-col px-6 py-3">
                 {NAV_ITEMS.map((item) => (
@@ -333,8 +351,8 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
                     href={item.href}
                     role="menuitem"
                     onClick={() => { setMobileMenuOpen(false); mobileMenuTriggerRef.current?.focus(); }}
-                    className="flex items-center justify-between py-3.5 text-[12px] uppercase tracking-[0.20em] font-medium text-white/60 hover:text-white"
-                    style={{ fontFamily: "'Clash Display', sans-serif", transition: 'color 0.28s ease' }}
+                    className="flex items-center justify-between py-3.5 text-[12px] uppercase tracking-[0.20em] font-medium"
+                    style={{ fontFamily: "'Clash Display', sans-serif", transition: 'color 0.28s ease', color: isLight ? 'rgba(17,17,17,0.6)' : 'rgba(255,255,255,0.6)' }}
                   >
                     {item.label}
                     <ArrowUpRight className="w-4 h-4 opacity-50" />
@@ -383,16 +401,20 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
                 className="flex justify-start items-center overflow-hidden pl-2 sm:pl-3 md:pl-4"
               >
                 <span
-                  className="font-black uppercase leading-none text-white text-[length:clamp(1.55rem,8vw,2.2rem)] md:text-[length:clamp(2.2rem,10.2vw,11rem)]"
+                  className="font-black uppercase leading-none text-[length:clamp(1.55rem,8vw,2.2rem)] md:text-[length:clamp(2.2rem,10.2vw,11rem)]"
                   style={{
                     letterSpacing: '-0.034em',
                     fontFamily: "'Clash Display', sans-serif",
                     lineHeight: 0.92,
-                    textShadow: '0 0 60px rgba(255,255,255,0.10), 0 0 120px rgba(255,255,255,0.04)',
+                    color: isLight ? '#111111' : '#FFFFFF',
+                    textShadow: isLight
+                      ? '0 0 60px rgba(0,0,0,0.08), 0 0 120px rgba(0,0,0,0.03)'
+                      : '0 0 60px rgba(255,255,255,0.10), 0 0 120px rgba(255,255,255,0.04)',
                     display: 'block',
                     whiteSpace: 'nowrap',
                     WebkitFontSmoothing: 'antialiased',
                     MozOsxFontSmoothing: 'grayscale',
+                    transition: 'color 0.5s ease',
                   } as React.CSSProperties}
                 >
                   ROHIT
@@ -408,16 +430,20 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
                 className="flex justify-end items-center overflow-hidden pr-2 sm:pr-3 md:pr-4"
               >
                 <span
-                  className="font-black uppercase leading-none text-white text-[length:clamp(1.55rem,8vw,2.2rem)] md:text-[length:clamp(2.2rem,10.2vw,11rem)]"
+                  className="font-black uppercase leading-none text-[length:clamp(1.55rem,8vw,2.2rem)] md:text-[length:clamp(2.2rem,10.2vw,11rem)]"
                   style={{
                     letterSpacing: '-0.034em',
                     fontFamily: "'Clash Display', sans-serif",
                     lineHeight: 0.92,
-                    textShadow: '0 0 60px rgba(255,255,255,0.10), 0 0 120px rgba(255,255,255,0.04)',
+                    color: isLight ? '#111111' : '#FFFFFF',
+                    textShadow: isLight
+                      ? '0 0 60px rgba(0,0,0,0.08), 0 0 120px rgba(0,0,0,0.03)'
+                      : '0 0 60px rgba(255,255,255,0.10), 0 0 120px rgba(255,255,255,0.04)',
                     display: 'block',
                     whiteSpace: 'nowrap',
                     WebkitFontSmoothing: 'antialiased',
                     MozOsxFontSmoothing: 'grayscale',
+                    transition: 'color 0.5s ease',
                   } as React.CSSProperties}
                 >
                   SHARMA
@@ -474,13 +500,14 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
               className="absolute bottom-5 sm:bottom-7 left-3 sm:left-4 md:left-8 lg:left-10 z-20 max-w-[160px] sm:max-w-[250px] md:max-w-[290px] pointer-events-none"
             >
               <p
-                className="text-white font-medium"
+                className="font-medium"
                 style={{
                   fontSize: 'clamp(13px, 1.35vw, 19px)',
                   lineHeight: 1.60,
                   letterSpacing: '0.010em',
-                  opacity: 0.80,
+                  color: isLight ? 'rgba(17,17,17,0.80)' : 'rgba(255,255,255,0.80)',
                   fontFamily: "'Inter', sans-serif",
+                  transition: 'color 0.5s ease',
                 }}
               >
                 Building intelligent digital products<br />
@@ -496,16 +523,17 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
               className="absolute bottom-7 right-4 md:right-8 lg:right-10 z-20 text-right max-w-[210px] md:max-w-[248px] pointer-events-none hidden sm:block"
             >
               {/* Thin editorial rule — anchors the quote visually */}
-              <div style={{ width: '100%', height: '1px', background: 'rgba(255,255,255,0.14)', marginBottom: '9px' }} />
+              <div style={{ width: '100%', height: '1px', background: isLight ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.14)', marginBottom: '9px', transition: 'background 0.5s ease' }} />
               <p
                 style={{
                   fontSize: 'clamp(12px, 1.05vw, 15px)',
                   lineHeight: 1.70,
                   letterSpacing: '0.016em',
-                  color: 'rgba(255,255,255,0.58)',
+                  color: isLight ? 'rgba(17,17,17,0.55)' : 'rgba(255,255,255,0.58)',
                   fontFamily: "'Inter', sans-serif",
                   fontStyle: 'italic',
                   fontWeight: 400,
+                  transition: 'color 0.5s ease',
                 }}
               >
                 "I turn ideas into products —<br />
@@ -526,13 +554,13 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
           >
             {/* ── Social icons — premium fill-on-hover ── */}
             <div className="flex items-center gap-2.5">
-              <SocialIcon href="https://github.com/rohit-sharma25" label="GitHub" delay={1.02}>
+              <SocialIcon href="https://github.com/rohit-sharma25" label="GitHub" delay={1.02} theme={theme}>
                 <GitHubIcon />
               </SocialIcon>
-              <SocialIcon href="https://www.linkedin.com/in/rohit-sharma225/" label="LinkedIn" delay={1.08}>
+              <SocialIcon href="https://www.linkedin.com/in/rohit-sharma225/" label="LinkedIn" delay={1.08} theme={theme}>
                 <LinkedInIcon />
               </SocialIcon>
-              <SocialIcon href="mailto:rohit.sharma.rnks@gmail.com" label="Email" delay={1.14}>
+              <SocialIcon href="mailto:rohit.sharma.rnks@gmail.com" label="Email" delay={1.14} theme={theme}>
                 <Mail className="w-[15px] h-[15px]" />
               </SocialIcon>
             </div>
@@ -557,15 +585,23 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
                   height: '46px',
                   padding: '0 22px',
                   borderRadius: '100px',
-                  border: secondaryHover ? '1px solid rgba(255,255,255,0.38)' : '1px solid rgba(255,255,255,0.20)',
-                  background: secondaryHover ? 'rgba(255,255,255,0.06)' : 'transparent',
-                  color: secondaryHover ? 'rgba(255,255,255,0.90)' : 'rgba(255,255,255,0.55)',
+                  border: isLight
+                    ? (secondaryHover ? '1px solid rgba(0,0,0,0.38)' : '1px solid rgba(0,0,0,0.20)')
+                    : (secondaryHover ? '1px solid rgba(255,255,255,0.38)' : '1px solid rgba(255,255,255,0.20)'),
+                  background: isLight
+                    ? (secondaryHover ? 'rgba(0,0,0,0.06)' : 'transparent')
+                    : (secondaryHover ? 'rgba(255,255,255,0.06)' : 'transparent'),
+                  color: isLight
+                    ? (secondaryHover ? 'rgba(17,17,17,0.90)' : 'rgba(17,17,17,0.55)')
+                    : (secondaryHover ? 'rgba(255,255,255,0.90)' : 'rgba(255,255,255,0.55)'),
                   fontSize: '12.5px',
                   fontWeight: 500,
                   letterSpacing: '0.055em',
                   fontFamily: "'Inter', sans-serif",
                   transition: 'background 0.28s ease, color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease',
-                  boxShadow: secondaryHover ? '0 4px 18px rgba(255,255,255,0.05)' : 'none',
+                  boxShadow: secondaryHover
+                    ? (isLight ? '0 4px 18px rgba(0,0,0,0.06)' : '0 4px 18px rgba(255,255,255,0.05)')
+                    : 'none',
                   willChange: 'transform',
                 }}
               >
@@ -584,16 +620,16 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
                 style={{
                   height: '46px',
                   borderRadius: '100px',
-                  background: 'rgba(255,255,255,0.96)',
-                  color: '#050505',
+                  background: isLight ? 'rgba(17,17,17,0.92)' : 'rgba(255,255,255,0.96)',
+                  color: isLight ? '#FFFFFF' : '#050505',
                   fontSize: '12.5px',
                   fontWeight: 600,
                   letterSpacing: '0.05em',
                   fontFamily: "'Inter', sans-serif",
                   transition: 'background 0.28s ease, box-shadow 0.28s ease',
                   boxShadow: primaryHover
-                    ? '0 6px 26px rgba(255,255,255,0.20), 0 2px 8px rgba(255,255,255,0.10)'
-                    : '0 2px 10px rgba(255,255,255,0.08)',
+                    ? (isLight ? '0 6px 26px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.10)' : '0 6px 26px rgba(255,255,255,0.20), 0 2px 8px rgba(255,255,255,0.10)')
+                    : (isLight ? '0 2px 10px rgba(0,0,0,0.10)' : '0 2px 10px rgba(255,255,255,0.08)'),
                   willChange: 'transform',
                   border: 'none',
                 }}

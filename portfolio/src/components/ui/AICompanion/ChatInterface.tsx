@@ -166,26 +166,26 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
             role="dialog"
             aria-modal="true"
             aria-label="R.AI chat assistant"
-            className="relative w-full sm:max-w-4xl h-full sm:h-[85vh] bg-[var(--color-background)] border-0 sm:border border-white/10 sm:rounded-3xl shadow-2xl flex flex-col"
+            className="relative w-full sm:max-w-4xl h-full sm:h-[85vh] bg-[var(--color-background)] border-0 sm:border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] sm:rounded-3xl shadow-2xl flex flex-col"
             style={{ overflow: 'hidden' }}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#0a0a0a]">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] bg-[var(--color-surface)]">
               <div className="flex items-center gap-3">
-                <div className="relative flex items-center justify-center w-10 h-10 rounded-full bg-white/10 shadow-[0_0_15px_rgba(255,255,255,0.25)] border border-white/20">
-                   <Cpu className="w-5 h-5 text-white" />
+                <div className="relative flex items-center justify-center w-10 h-10 rounded-full bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] shadow-[0_0_15px_rgba(128,128,128,0.15)] border border-[color-mix(in_srgb,var(--color-text-main)_20%,transparent)]">
+                   <Cpu className="w-5 h-5 text-[var(--color-text-main)]" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-medium text-white">{personality.name}</h2>
-                  <p className="text-xs text-white/60 flex items-center gap-1">
-                    <Sparkles className="w-3 h-3 text-white" /> Digital Twin
+                  <h2 className="text-lg font-medium text-[var(--color-text-main)]">{personality.name}</h2>
+                  <p className="text-xs text-[var(--color-text-muted)] flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-[var(--color-text-main)]" /> Digital Twin
                   </p>
                 </div>
               </div>
               <button
                 onClick={onClose}
                 aria-label="Close R.AI chat"
-                className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
+                className="p-2 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] hover:bg-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] rounded-full transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -194,7 +194,7 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
             {/* Chat Area */}
             <div
               ref={chatContainerRef}
-              className="flex-1 min-h-0 p-4 md:p-6 space-y-4 md:space-y-6 custom-scrollbar bg-[#050505]"
+              className="flex-1 min-h-0 p-4 md:p-6 space-y-4 md:space-y-6 custom-scrollbar bg-[var(--color-background)]"
               style={{ overflowY: 'scroll', overscrollBehavior: 'contain' }}
             >
               {messages.map((msg) => (
@@ -206,19 +206,19 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
                 >
                   <div className={`max-w-[80%] md:max-w-[70%] rounded-2xl px-5 py-4 ${
                     msg.sender === 'user' 
-                      ? 'bg-white/15 border border-white/20 text-white shadow-md' 
-                      : 'bg-[#0a0a0a] border border-white/10 text-white/80'
+                      ? 'bg-[color-mix(in_srgb,var(--color-primary)_15%,transparent)] border border-[color-mix(in_srgb,var(--color-primary)_20%,transparent)] text-[var(--color-text-main)] shadow-md' 
+                      : 'bg-[var(--color-surface)] border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] text-[var(--color-text-main)]/80'
                   }`}>
                     <p className="leading-relaxed">{msg.text}</p>
                     
                     {/* Context Actions */}
                     {msg.actions && msg.actions.length > 0 && (
-                      <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-white/10">
+                      <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)]">
                         {msg.actions.map((action, i) => (
                           <button
                             key={i}
                             onClick={() => handleActionClick(action)}
-                            className="text-xs px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/20 flex items-center gap-2 cursor-pointer"
+                            className="text-xs px-3.5 py-1.5 rounded-full bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--color-primary)_20%,transparent)] text-[var(--color-text-main)] transition-colors border border-[color-mix(in_srgb,var(--color-primary)_20%,transparent)] flex items-center gap-2 cursor-pointer"
                           >
                             {action.label}
                           </button>
@@ -235,10 +235,10 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
                   animate={{ opacity: 1 }}
                   className="flex justify-start"
                 >
-                  <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl px-5 py-4 flex items-center gap-1.5">
-                    <div className="w-2 h-2 rounded-full bg-white animate-bounce" style={{ animationDelay: '0ms' }} />
-                    <div className="w-2 h-2 rounded-full bg-white animate-bounce" style={{ animationDelay: '150ms' }} />
-                    <div className="w-2 h-2 rounded-full bg-white animate-bounce" style={{ animationDelay: '300ms' }} />
+                  <div className="bg-[var(--color-surface)] border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] rounded-2xl px-5 py-4 flex items-center gap-1.5">
+                    <div className="w-2 h-2 rounded-full bg-[var(--color-text-main)] animate-bounce" style={{ animationDelay: '0ms' }} />
+                    <div className="w-2 h-2 rounded-full bg-[var(--color-text-main)] animate-bounce" style={{ animationDelay: '150ms' }} />
+                    <div className="w-2 h-2 rounded-full bg-[var(--color-text-main)] animate-bounce" style={{ animationDelay: '300ms' }} />
                   </div>
                 </motion.div>
               )}
@@ -246,13 +246,13 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
             </div>
 
             {/* Input Area */}
-            <div className="p-4 md:p-6 border-t border-white/10 bg-[#0a0a0a]">
+            <div className="p-4 md:p-6 border-t border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] bg-[var(--color-surface)]">
               <div className="flex gap-2 mb-3 md:mb-4 overflow-x-auto pb-2 scrollbar-hide" role="group" aria-label="Suggested prompts">
                 {['Who is Rohit?', 'Tell me about AutoFixNow', 'What hackathons has he won?', 'Download resume'].map((prompt, i) => (
                   <button
                     key={i}
                     onClick={() => handleSuggestedPrompt(prompt)}
-                    className="whitespace-nowrap text-xs text-white/60 hover:text-white bg-white/5 hover:bg-white/10 px-3.5 py-1.5 rounded-full border border-white/10 transition-colors cursor-pointer"
+                    className="whitespace-nowrap text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] bg-[color-mix(in_srgb,var(--color-text-main)_5%,transparent)] hover:bg-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] px-3.5 py-1.5 rounded-full border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] transition-colors cursor-pointer"
                   >
                     {prompt}
                   </button>
@@ -264,25 +264,25 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
                 onSubmit={(e) => { e.preventDefault(); handleSend().catch(() => {}); }}
                 className="relative flex items-center"
               >
-                <Command className="absolute left-4 w-5 h-5 text-white/40" />
+                <Command className="absolute left-4 w-5 h-5 text-[var(--color-text-muted)]" />
                 <input
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Ask R.AI anything about Rohit..."
                   aria-label="Chat message input"
-                  className="w-full bg-black border border-white/15 rounded-xl py-4 pl-12 pr-16 text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-white/50 transition-all text-sm"
+                  className="w-full bg-[var(--color-background)] border border-[color-mix(in_srgb,var(--color-text-main)_15%,transparent)] rounded-xl py-4 pl-12 pr-16 text-[var(--color-text-main)] placeholder-[var(--color-text-muted)]/30 focus:outline-none focus:ring-1 focus:ring-[var(--color-primary)]/50 transition-all text-sm"
                 />
                 <button
                   type="submit"
                   disabled={!input.trim() || isTyping}
-                  className="absolute right-2.5 p-2.5 bg-white text-black hover:bg-white/90 disabled:bg-white/10 disabled:text-white/30 rounded-lg transition-colors flex items-center justify-center cursor-pointer"
+                  className="absolute right-2.5 p-2.5 bg-[var(--color-primary)] text-[var(--color-background)] hover:opacity-90 disabled:bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] disabled:text-[var(--color-text-muted)]/30 rounded-lg transition-colors flex items-center justify-center cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
                 </button>
               </form>
-              <div className="mt-3 text-center text-[10px] font-mono text-white/30 flex items-center justify-center gap-1">
-                Press <span className="px-1 py-0.5 rounded bg-white/10 border border-white/10">Enter <CornerDownLeft className="inline w-2 h-2" /></span> to send, <span className="px-1 py-0.5 rounded bg-white/10 border border-white/10">Esc</span> to close
+              <div className="mt-3 text-center text-[10px] font-mono text-[var(--color-text-muted)] flex items-center justify-center gap-1">
+                Press <span className="px-1 py-0.5 rounded bg-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)]">Enter <CornerDownLeft className="inline w-2 h-2" /></span> to send, <span className="px-1 py-0.5 rounded bg-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)]">Esc</span> to close
               </div>
             </div>
           </motion.div>

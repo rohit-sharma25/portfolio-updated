@@ -14,7 +14,7 @@ interface Project {
   tags: string[];
   filterTags: FilterTag[];
   liveUrl: string;
-  githubUrl: string;
+  githubUrl?: string;
   imageUrl?: string;
   problem?: string;
   solution?: string;
@@ -127,21 +127,23 @@ function ProjectCard({ project, index, onOpenCaseStudy }: { project: Project; in
               </span>
             )}
 
-            {githubHref ? (
-              <a
-                href={githubHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition-colors ml-auto"
-              >
-                <Code2 className="w-3.5 h-3.5" />
-                <span>Code</span>
-              </a>
-            ) : (
-              <span className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-medium text-[var(--color-text-muted)]/50 cursor-default ml-auto" aria-disabled="true">
-                <Code2 className="w-3.5 h-3.5 text-[var(--color-text-muted)]/30" />
-                <span>Coming Soon</span>
-              </span>
+            {project.githubUrl !== undefined && (
+              githubHref ? (
+                <a
+                  href={githubHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition-colors ml-auto"
+                >
+                  <Code2 className="w-3.5 h-3.5" />
+                  <span>Code</span>
+                </a>
+              ) : (
+                <span className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-medium text-[var(--color-text-muted)]/50 cursor-default ml-auto" aria-disabled="true">
+                  <Code2 className="w-3.5 h-3.5 text-[var(--color-text-muted)]/30" />
+                  <span>Coming Soon</span>
+                </span>
+              )
             )}
           </div>
         </div>
@@ -293,7 +295,6 @@ const MAIN_PROJECTS: Project[] = [
     tags: ['Figma', 'UI/UX'],
     filterTags: ['UI/UX'],
     liveUrl: 'https://www.figma.com/proto/642x2NrJs7q5spT5eI4bDe/Untitled?page-id=0%3A1&node-id=158-2&viewport=2080%2C847%2C0.08&t=HHAjAMMI1g8mCHd5-1&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=78%3A71',
-    githubUrl: '#',
     imageUrl: '/prime.png',
     role: 'UI/UX Designer',
     problem: 'Product interfaces often sacrifice visual clarity for feature density, making them overwhelming to use.',
@@ -307,7 +308,6 @@ const MAIN_PROJECTS: Project[] = [
     tags: ['Figma', 'UI/UX'],
     filterTags: ['UI/UX'],
     liveUrl: 'https://www.figma.com/proto/642x2NrJs7q5spT5eI4bDe/Untitled?page-id=0%3A1&node-id=154-2&viewport=2189%2C1770%2C0.11&t=d54ZEqq4C2qbNoMl-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=78%3A71',
-    githubUrl: '#',
     imageUrl: '/Jordan.png',
     role: 'UI/UX Designer',
     problem: 'Designing a product page that makes the product itself the hero without cluttering the visual space.',
@@ -321,7 +321,6 @@ const MAIN_PROJECTS: Project[] = [
     tags: ['Figma', 'Motion Design'],
     filterTags: ['UI/UX'],
     liveUrl: 'https://www.figma.com/proto/642x2NrJs7q5spT5eI4bDe/Untitled?page-id=0%3A1&node-id=95-96&viewport=4981%2C1963%2C0.23&t=lEX3AsqWk83iQcwc-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=78%3A71',
-    githubUrl: '#',
     imageUrl: '/Porsche red.png',
     role: 'UI/UX Designer',
     problem: 'Automotive brands demand the highest level of visual precision and emotional impact from their digital presence.',

@@ -39,26 +39,52 @@ const SKILLS: SkillItem[] = [
   { name: 'Streamlit', category: 'Deployments' },
 ];
 
-const CATEGORY_COLORS: Record<Category, string> = {
-  'Programming': 'rgba(255,255,255,',
-  'Web Dev': 'rgba(200,200,200,',
-  'Tools': 'rgba(160,160,160,',
-  'Deployments': 'rgba(120,120,120,'
-};
-
-const CATEGORY_HOVER: Record<Category, string> = {
-  'Programming': 'rgba(255,255,255,',
-  'Web Dev': 'rgba(220,220,220,',
-  'Tools': 'rgba(180,180,180,',
-  'Deployments': 'rgba(140,140,140,'
-};
-
 const CATEGORY_SOLID: Record<Category, string> = {
-  'Programming': '#FFFFFF',
-  'Web Dev': '#D4D4D4',
-  'Tools': '#A3A3A3',
-  'Deployments': '#737373'
+  'Programming': 'var(--skill-programming-solid)',
+  'Web Dev': 'var(--skill-webdev-solid)',
+  'Tools': 'var(--skill-tools-solid)',
+  'Deployments': 'var(--skill-deploy-solid)'
 };
+
+function hexToRgba(hex: string, alpha: number): string {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function getThemeCategoryColors(): Record<Category, string> {
+  if (typeof document === 'undefined') {
+    return { 'Programming': 'rgba(255,255,255,', 'Web Dev': 'rgba(200,200,200,', 'Tools': 'rgba(160,160,160,', 'Deployments': 'rgba(120,120,120,' };
+  }
+  const style = getComputedStyle(document.documentElement);
+  const tc = style.getPropertyValue('--color-text-main').trim() || '#FFFFFF';
+  const alpha = 0.9;
+  return {
+    'Programming': hexToRgba(tc, alpha).replace(/\)$/, ','),
+    'Web Dev': hexToRgba(tc, alpha * 0.8).replace(/\)$/, ','),
+    'Tools': hexToRgba(tc, alpha * 0.65).replace(/\)$/, ','),
+    'Deployments': hexToRgba(tc, alpha * 0.5).replace(/\)$/, ',')
+  };
+}
+
+function getThemeCategoryHover(): Record<Category, string> {
+  return getThemeCategoryColors();
+}
+
+function getThemeCategorySolid(): Record<Category, string> {
+  if (typeof document === 'undefined') {
+    return { 'Programming': '#FFFFFF', 'Web Dev': '#D4D4D4', 'Tools': '#A3A3A3', 'Deployments': '#737373' };
+  }
+  const style = getComputedStyle(document.documentElement);
+  const tc = style.getPropertyValue('--color-text-main').trim() || '#FFFFFF';
+  return {
+    'Programming': tc,
+    'Web Dev': tc,
+    'Tools': tc,
+    'Deployments': tc
+  };
+}
 
 let textColorCache = '#FFFFFF';
 
@@ -291,8 +317,9 @@ export function SkillGraph() {
 
         // Subtle outer halo
         const halo = ctx.createRadialGradient(cent.cx, cent.cy, 0, cent.cx, cent.cy, glowRadius * 1.6);
-        halo.addColorStop(0, CATEGORY_COLORS[catKey] + '0.04)');
-        halo.addColorStop(1, CATEGORY_COLORS[catKey] + '0)');
+        const catColors = getThemeCategoryColors();
+        halo.addColorStop(0, catColors[catKey] + '0.04)');
+        halo.addColorStop(1, catColors[catKey] + '0)');
         ctx.beginPath();
         ctx.arc(cent.cx, cent.cy, glowRadius * 1.6, 0, Math.PI * 2);
         ctx.fillStyle = halo;
@@ -300,9 +327,9 @@ export function SkillGraph() {
 
         // Brighter inner glow
         const inner = ctx.createRadialGradient(cent.cx, cent.cy, 0, cent.cx, cent.cy, glowRadius);
-        inner.addColorStop(0, CATEGORY_COLORS[catKey] + '0.10)');
-        inner.addColorStop(0.4, CATEGORY_COLORS[catKey] + '0.06)');
-        inner.addColorStop(1, CATEGORY_COLORS[catKey] + '0)');
+        inner.addColorStop(0, catColors[catKey] + '0.10)');
+        inner.addColorStop(0.4, catColors[catKey] + '0.06)');
+        inner.addColorStop(1, catColors[catKey] + '0)');
         ctx.beginPath();
         ctx.arc(cent.cx, cent.cy, glowRadius, 0, Math.PI * 2);
         ctx.fillStyle = inner;
@@ -320,7 +347,7 @@ export function SkillGraph() {
           ctx.beginPath();
           ctx.moveTo(n.x, n.y);
           ctx.lineTo(target.x, target.y);
-          ctx.strokeStyle = CATEGORY_COLORS[n.category] + lineAlpha + ')';
+          ctx.strokeStyle = getThemeCategoryColors()[n.category] + lineAlpha + ')';
           ctx.lineWidth = isConnected ? 1.5 : 0.6;
           ctx.stroke();
         }
@@ -336,13 +363,13 @@ export function SkillGraph() {
         if (isHovered) {
           ctx.beginPath();
           ctx.arc(n.x, n.y, n.radius + 12, 0, Math.PI * 2);
-          ctx.fillStyle = CATEGORY_COLORS[n.category] + '0.15)';
+          ctx.fillStyle = getThemeCategoryColors()[n.category] + '0.15)';
           ctx.fill();
         }
 
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
-        const colorMap = isHovered ? CATEGORY_HOVER : CATEGORY_COLORS;
+        const colorMap = isHovered ? getThemeCategoryHover() : getThemeCategoryColors();
         ctx.fillStyle = colorMap[n.category] + (0.08 * alpha) + ')';
         ctx.fill();
         ctx.strokeStyle = colorMap[n.category] + (0.3 * alpha) + ')';
@@ -396,11 +423,11 @@ export function SkillGraph() {
         className="w-full h-[400px] md:h-[500px] rounded-2xl cursor-pointer select-none"
       />
       <div className="flex flex-wrap justify-center gap-6 mt-4 text-xs font-mono">
-        {(Object.entries(CATEGORY_COLORS) as [Category, string][]).map(([category]) => (
+        {(['Programming', 'Web Dev', 'Tools', 'Deployments'] as Category[]).map((category) => (
           <div key={category} className="flex items-center gap-2">
             <div
               className="w-2.5 h-2.5 rounded-sm"
-              style={{ backgroundColor: CATEGORY_SOLID[category] }}
+              style={{ backgroundColor: getThemeCategorySolid()[category] }}
             />
             <span className="text-[var(--color-text-muted)] opacity-60">{category}</span>
           </div>

@@ -188,7 +188,7 @@ export function FullScreenCaseStudy({ isOpen, onClose, project }: FullScreenCase
                     </h3>
                   </div>
                   <div className="md:col-span-8">
-                    <div className="prose prose-invert prose-lg max-w-none text-[color-mix(in_srgb,var(--color-text-main)_90%,transparent)] font-body leading-relaxed">
+                    <div className="prose prose-lg max-w-none text-[color-mix(in_srgb,var(--color-text-main)_90%,transparent)] font-body leading-relaxed">
                       {section.content}
                     </div>
                   </div>

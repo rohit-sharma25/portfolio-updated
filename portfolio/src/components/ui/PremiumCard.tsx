@@ -23,7 +23,7 @@ export function PremiumCard({
   return (
     <div
       className={cn(
-        'relative group overflow-hidden rounded-[1.5rem] bg-[#0a0a0a] border border-white/10 transition-all duration-300 hover:border-white/25 hover:-translate-y-1 shadow-lg hover:shadow-[0_10px_30px_rgba(0,0,0,0.8)]',
+        'relative group overflow-hidden rounded-[1.5rem] bg-[var(--color-surface)] border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] transition-all duration-300 hover:border-[color-mix(in_srgb,var(--color-text-main)_25%,transparent)] hover:-translate-y-1 shadow-lg hover:shadow-[0_10px_30px_rgba(0,0,0,0.15)]',
         isInteractive && 'cursor-pointer',
         className
       )}

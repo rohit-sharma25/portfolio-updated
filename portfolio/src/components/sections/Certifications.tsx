@@ -180,17 +180,17 @@ export function Certifications() {
                   
                   <div>
                     <div className="w-12 h-12 rounded-2xl bg-[var(--color-background)] border border-[var(--color-border)] flex items-center justify-center mb-6 group-hover:border-[var(--color-primary)]/40 transition-all duration-300">
-                      <Award className="w-6 h-6 text-white/70 group-hover:text-white transition-colors duration-300" />
+                      <Award className="w-6 h-6 text-[var(--color-text-muted)] group-hover:text-[var(--color-text-main)] transition-colors duration-300" />
                     </div>
 
-                    <h3 className="text-xl font-medium font-heading text-white group-hover:text-white/90 transition-colors line-clamp-2 mb-2">
+                    <h3 className="text-xl font-medium font-heading text-[var(--color-text-main)] transition-colors line-clamp-2 mb-2">
                       {cert.title}
                     </h3>
-                    <p className="text-white/60 text-sm mb-4">{cert.issuer}</p>
+                    <p className="text-[var(--color-text-muted)] text-sm mb-4">{cert.issuer}</p>
                   </div>
 
-                  <div className="pt-6 mt-4 border-t border-white/10 flex items-center justify-between">
-                    <span className="text-xs font-mono text-white/40 tracking-wider">
+                  <div className="pt-6 mt-4 border-t border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] flex items-center justify-between">
+                    <span className="text-xs font-mono text-[var(--color-text-muted)]/40 tracking-wider">
                       {cert.date}
                     </span>
                     {isValidCertLink(cert.url) && (
@@ -198,7 +198,7 @@ export function Certifications() {
                         href={cert.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-2 px-4 py-2 bg-white text-black rounded-full text-xs font-medium hover:bg-white/90 transition-all duration-300"
+                        className="flex items-center gap-2 px-4 py-2 bg-[var(--color-primary)] text-[var(--color-background)] rounded-full text-xs font-medium hover:opacity-90 transition-all duration-300"
                       >
                         <ExternalLink className="w-3.5 h-3.5" /> View
                       </a>
@@ -211,7 +211,7 @@ export function Certifications() {
           </AnimatePresence>
 
           {filteredCerts.length === 0 && (
-            <div className="w-full py-12 text-center text-white/40 text-sm">
+            <div className="w-full py-12 text-center text-[var(--color-text-muted)]/40 text-sm">
               No certifications found in this category.
             </div>
           )}

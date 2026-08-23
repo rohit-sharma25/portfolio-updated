@@ -70,8 +70,8 @@ export function AICompanion() {
                 exit={{ opacity: 0, y: 10 }}
                 className="absolute top-full mt-4 right-0 flex gap-2"
               >
-                <button onClick={tour.prevStep} disabled={tour.currentStepIndex === 0} className="px-3 py-1.5 bg-[#0a0a0a] backdrop-blur text-xs rounded-full border border-white/20 text-white disabled:opacity-40 cursor-pointer">Prev</button>
-                <button onClick={tour.nextStep} className="px-3 py-1.5 bg-white text-black text-xs font-medium rounded-full hover:bg-white/90 border border-white transition-all cursor-pointer">
+                <button onClick={tour.prevStep} disabled={tour.currentStepIndex === 0} className="px-3 py-1.5 bg-[var(--color-surface)] backdrop-blur text-xs rounded-full border border-[var(--color-border)] text-[var(--color-text-main)] disabled:opacity-40 cursor-pointer">Prev</button>
+                <button onClick={tour.nextStep} className="px-3 py-1.5 bg-[var(--color-primary)] text-[var(--color-background)] text-xs font-medium rounded-full hover:opacity-90 border border-[var(--color-primary)] transition-all cursor-pointer">
                   {tour.currentStepIndex === tour.totalSteps - 1 ? 'Finish' : 'Next'}
                 </button>
               </motion.div>

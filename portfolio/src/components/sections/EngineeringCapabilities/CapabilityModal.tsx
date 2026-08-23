@@ -56,6 +56,7 @@ export function CapabilityModal({ capability, onClose }: CapabilityModalProps) {
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
           className="relative w-full max-w-6xl h-full max-h-[85vh] bg-[var(--color-background)] border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row"
+          data-lenis-prevent="true"
         >
           {/* Close Button */}
           <button
