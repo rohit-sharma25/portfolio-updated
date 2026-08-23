@@ -7,7 +7,7 @@ export function BuildPhilosophy() {
       <div className="container max-w-4xl mx-auto px-6">
         <SectionHeading title="Build Philosophy" subtitle="My Manifesto" />
 
-        <div className="mt-16 md:mt-24 space-y-16 md:space-y-24 relative">
+        <div className="mt-16 md:mt-24 space-y-16 md:space-y-24 relative pl-8 md:pl-0">
           
           {/* Subtle connecting line behind paragraphs */}
           <div className="absolute left-0 md:left-[-3rem] top-4 bottom-4 w-px bg-gradient-to-b from-[var(--color-primary)] via-[color-mix(in_srgb,var(--color-text-main)_20%,transparent)] to-transparent opacity-30" />
@@ -20,7 +20,7 @@ export function BuildPhilosophy() {
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             className="relative"
           >
-            <div className="absolute -left-3 md:-left-[3.35rem] top-2 w-6 h-6 rounded-full bg-[var(--color-background)] flex items-center justify-center">
+            <div className="absolute -left-8 md:-left-[3.35rem] top-2 w-6 h-6 rounded-full bg-[var(--color-background)] flex items-center justify-center">
               <div className="w-2 h-2 rounded-full bg-[var(--color-primary)] shadow-[0_0_10px_var(--color-primary)]" />
             </div>
             <h3 className="text-xl md:text-2xl font-heading font-semibold text-[var(--color-text-main)] mb-6">
@@ -44,7 +44,7 @@ export function BuildPhilosophy() {
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             className="relative"
           >
-            <div className="absolute -left-3 md:-left-[3.35rem] top-2 w-6 h-6 rounded-full bg-[var(--color-background)] flex items-center justify-center">
+            <div className="absolute -left-8 md:-left-[3.35rem] top-2 w-6 h-6 rounded-full bg-[var(--color-background)] flex items-center justify-center">
               <div className="w-2 h-2 rounded-full bg-[var(--color-text-main)] opacity-50" />
             </div>
             <h3 className="text-xl md:text-2xl font-heading font-semibold text-[var(--color-text-main)] mb-6">
@@ -68,7 +68,7 @@ export function BuildPhilosophy() {
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             className="relative"
           >
-            <div className="absolute -left-3 md:-left-[3.35rem] top-2 w-6 h-6 rounded-full bg-[var(--color-background)] flex items-center justify-center">
+            <div className="absolute -left-8 md:-left-[3.35rem] top-2 w-6 h-6 rounded-full bg-[var(--color-background)] flex items-center justify-center">
               <div className="w-2 h-2 rounded-full bg-[var(--color-text-main)] opacity-50" />
             </div>
             <h3 className="text-xl md:text-2xl font-heading font-semibold text-[var(--color-text-main)] mb-6">
@@ -92,7 +92,7 @@ export function BuildPhilosophy() {
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             className="relative"
           >
-            <div className="absolute -left-3 md:-left-[3.35rem] top-2 w-6 h-6 rounded-full bg-[var(--color-background)] flex items-center justify-center">
+            <div className="absolute -left-8 md:-left-[3.35rem] top-2 w-6 h-6 rounded-full bg-[var(--color-background)] flex items-center justify-center">
               <div className="w-2 h-2 rounded-full bg-[var(--color-primary)] shadow-[0_0_10px_var(--color-primary)]" />
             </div>
             <h3 className="text-xl md:text-2xl font-heading font-semibold text-[var(--color-text-main)] mb-6">

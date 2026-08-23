@@ -451,15 +451,70 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
               </motion.div>
             </div>
 
+            {/* ── Layer 0 Mobile: Staggered ROHIT / SHARMA — fills blank top area on mobile only ── */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 top-[6%] flex md:hidden flex-col z-[2] pointer-events-none select-none px-4"
+            >
+              {/* ROHIT — flush left */}
+              <motion.span
+                initial={{ opacity: 0, x: -30 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 1.1, delay: 0.38, ease: [0.16, 1, 0.3, 1] }}
+                className="font-black uppercase leading-none"
+                style={{
+                  fontSize: 'clamp(2.8rem, 17vw, 4.8rem)',
+                  letterSpacing: '-0.034em',
+                  fontFamily: "'Clash Display', sans-serif",
+                  lineHeight: 0.90,
+                  color: isLight ? '#111111' : '#FFFFFF',
+                  textShadow: isLight
+                    ? '0 0 40px rgba(0,0,0,0.06)'
+                    : '0 0 40px rgba(255,255,255,0.08)',
+                  whiteSpace: 'nowrap',
+                  WebkitFontSmoothing: 'antialiased',
+                  transition: 'color 0.5s ease',
+                  display: 'block',
+                  textAlign: 'left',
+                } as React.CSSProperties}
+              >
+                ROHIT
+              </motion.span>
+              {/* SHARMA — indented right (staggered) */}
+              <motion.span
+                initial={{ opacity: 0, x: 30 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 1.1, delay: 0.46, ease: [0.16, 1, 0.3, 1] }}
+                className="font-black uppercase leading-none"
+                style={{
+                  fontSize: 'clamp(2.8rem, 17vw, 4.8rem)',
+                  letterSpacing: '-0.034em',
+                  fontFamily: "'Clash Display', sans-serif",
+                  lineHeight: 0.90,
+                  color: isLight ? '#111111' : '#FFFFFF',
+                  textShadow: isLight
+                    ? '0 0 40px rgba(0,0,0,0.06)'
+                    : '0 0 40px rgba(255,255,255,0.08)',
+                  whiteSpace: 'nowrap',
+                  WebkitFontSmoothing: 'antialiased',
+                  transition: 'color 0.5s ease',
+                  display: 'block',
+                  textAlign: 'right',
+                } as React.CSSProperties}
+              >
+                SHARMA
+              </motion.span>
+            </div>
+
             {/* Portrait halo glow removed */}
 
             {/* ── Layer 10: Cinematic portrait — center, overlaps text ── */}
             <motion.div
-              style={{ y: portraitY }}
+              style={{ y: portraitY, top: '-8%' }}
               initial={{ opacity: 0, y: 34 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.5, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute inset-x-0 top-0 bottom-0 flex items-start md:items-end justify-center z-10 pointer-events-none"
+              className="absolute inset-x-0 bottom-0 flex items-end justify-center z-10 pointer-events-none"
             >
               <h1 className="sr-only">Rohit Sharma — Computer Science Student | AI &amp; Technology</h1>
               {/* Breathing container — very subtle 9s loop, imperceptible */}
@@ -480,7 +535,7 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
                   alt="Rohit Sharma"
                   loading="eager"
                   decoding="async"
-                  className="object-contain object-bottom max-w-[94vw] sm:max-w-[68vw] h-[length:clamp(340px,66vh,900px)] md:h-[length:clamp(360px,80vh,900px)]"
+                  className="object-contain object-bottom max-w-[94vw] sm:max-w-[68vw] h-[length:clamp(320px,62vh,900px)] md:h-[length:clamp(360px,80vh,900px)]"
                   style={{
                     width: 'auto',
                     filter: 'grayscale(100%) contrast(1.18) brightness(1.06)',
