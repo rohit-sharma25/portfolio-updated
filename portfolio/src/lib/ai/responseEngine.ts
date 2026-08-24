@@ -17,12 +17,17 @@ export interface AIResponse {
   actions?: ContextAction[];
 }
 
+// ── Helper: word-boundary match ───────────────────────────
+function hasWord(text: string, word: string): boolean {
+  return new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(text);
+}
+
 // ── Helper: find project by keyword match ──────────────────
 function findProject(query: string) {
   return knowledgeBase.projects.find(p =>
     query.includes(p.id) ||
     query.includes(p.name.toLowerCase()) ||
-    p.name.toLowerCase().split(' ').some(word => query.includes(word.toLowerCase()))
+    p.name.toLowerCase().split(' ').some(word => hasWord(query, word.toLowerCase()))
   );
 }
 
@@ -30,7 +35,8 @@ function findProject(query: string) {
 function findHackathon(query: string) {
   return knowledgeBase.hackathons.find(h =>
     query.includes(h.name.toLowerCase()) ||
-    query.includes(h.project.toLowerCase())
+    query.includes(h.project.toLowerCase()) ||
+    hasWord(query, h.project.toLowerCase())
   );
 }
 
@@ -38,7 +44,7 @@ function findHackathon(query: string) {
 function findInternship(query: string) {
   return knowledgeBase.internships.find(i =>
     query.includes(i.company.toLowerCase()) ||
-    query.includes(i.company.split(' ')[0].toLowerCase())
+    hasWord(query, i.company.split(' ')[0].toLowerCase())
   );
 }
 
@@ -86,7 +92,7 @@ export class ResponseEngine {
     const { persona, internships, hackathons, projects, skills, certifications, currentlyLearning, buildPhilosophy, social } = knowledgeBase;
 
     // ── 1. GREETINGS ──────────────────────────────────────────────
-    if (/^(hi|hey|hello|howdy|yo|sup|what's up|hey there|good morning|good evening|good afternoon|greetings)([.!\\s]|$)/i.test(lowerQuery)) {
+    if (/^(hi|hey|hello|howdy|yo|sup|what's up|hey there|good morning|good evening|good afternoon|greetings)([.!\s]|$)/i.test(lowerQuery)) {
       if (currentContext) {
         const ctxResponse = this.getContextualResponse(currentContext);
         if (ctxResponse) return ctxResponse;
@@ -123,21 +129,55 @@ export class ResponseEngine {
 
     // ── 4. PERSONAL RESUME (must run before findProject to avoid matching "AI Resume Screening") ──
     if (lowerQuery.includes('resume') || lowerQuery.includes('cv') || lowerQuery.includes('curriculum')) {
-      // Check if the user is specifically asking about the AI Resume Screening *project*
       const isProjectQuery = lowerQuery.includes('screening') || lowerQuery.includes('ranking') ||
         lowerQuery.includes('system') || lowerQuery.includes('ai resume') || lowerQuery.includes('project');
       
       if (!isProjectQuery) {
-        // User wants Rohit's personal resume, not the project
         return {
           text: "You can download Rohit's latest resume below. It covers his experience, projects, skills, certifications, and education in detail.",
           actions: [{ type: 'download_resume', label: 'Download Resume', url: social.resume }]
         };
       }
-      // If it IS a project query, fall through to findProject below
     }
 
-    // ── 5. SPECIFIC PROJECTS ──────────────────────────────────────
+    // ── 5. SKILLS & TECHNOLOGIES (moved BEFORE project matcher) ────
+    // This prevents "ai skills" from matching the "AI Resume Screening" project
+    if (lowerQuery.includes('skill') || lowerQuery.includes('technologies') || lowerQuery.includes('tech stack') ||
+        lowerQuery.includes('what do you know') || lowerQuery.includes('what can you do') ||
+        lowerQuery.includes('tools') || lowerQuery.includes('expertise') || lowerQuery.includes('competencies') ||
+        lowerQuery.includes('ai skill') || lowerQuery.includes('his skill') || lowerQuery.includes('her skill') ||
+        lowerQuery.includes('programming') || lowerQuery.includes('languages')) {
+      const skillsText = Object.entries(skills).map(([category, items]) =>
+        `• **${category.replace(/([A-Z])/g, ' $1').trim()}** — ${items.join(', ')}`
+      ).join('\n');
+      return {
+        text: `Rohit's skill set spans four pillars:\n\n${skillsText}`,
+        actions: [
+          { type: 'open_github', label: 'GitHub Profile', url: social.github },
+          { type: 'download_resume', label: 'Download Resume', url: social.resume }
+        ]
+      };
+    }
+
+    // ── 6. CURRENT / ONGOING PROJECTS ─────────────────────────────
+    if (lowerQuery.includes('current') || lowerQuery.includes('ongoing') || lowerQuery.includes('working on') ||
+        lowerQuery.includes('latest') || lowerQuery.includes('recent') || hasWord(lowerQuery, 'now') ||
+        lowerQuery.includes('active')) {
+      // Filter projects that have live URLs (indicating active status)
+      const activeProjects = projects.filter(p => p.live && p.live !== '#');
+      const featuredNames = ['AutoFixNow', 'MediAI OS', 'SAHAYAK', 'Expensifer'];
+      const featured = projects.filter(p => featuredNames.includes(p.name));
+
+      return {
+        text: `Rohit is actively working on several projects:\n\n${featured.map(p => `• **${p.name}** — ${p.description}`).join('\n')}\n\nHe's also exploring Agentic AI, MCP, and advanced RAG techniques.`,
+        actions: [
+          { type: 'view_project', label: 'View All Projects', url: '#projects' },
+          { type: 'contact', label: 'Ask About His Work', url: '#contact' }
+        ]
+      };
+    }
+
+    // ── 7. SPECIFIC PROJECTS ──────────────────────────────────────
     const matchedProject = findProject(lowerQuery);
     if (matchedProject) {
       return {
@@ -160,7 +200,7 @@ export class ResponseEngine {
       };
     }
 
-    // ── 5. HACKATHONS ─────────────────────────────────────────────
+    // ── 8. HACKATHONS ─────────────────────────────────────────────
     const matchedHackathon = findHackathon(lowerQuery);
     if (matchedHackathon) {
       return {
@@ -173,14 +213,14 @@ export class ResponseEngine {
 
     if (lowerQuery.includes('hackathon')) {
       return {
-        text: `Rohit has led teams in ${hackathons.length} hackathons:\n\n${hackathons.map(h => `• **${h.name}** — Built ${h.project} (${h.role})`).join('\n')}\n\nAll three projects showcase his ability to ship working products under tight deadlines.`,
+        text: `Rohit has participated in ${hackathons.length} hackathons, leading teams each time:\n\n${hackathons.map(h => `• **${h.name}** — Built ${h.project} (${h.role})`).join('\n')}\n\nAll three projects were built from scratch under tight deadlines and showcase his ability to ship working products. Several of these projects went on to become full-featured products.`,
         actions: [
           { type: 'view_project', label: 'View Hackathon Projects', url: '#projects' }
         ]
       };
     }
 
-    // ── 6. INTERNSHIPS ────────────────────────────────────────────
+    // ── 9. INTERNSHIPS ────────────────────────────────────────────
     const matchedInternship = findInternship(lowerQuery);
     if (matchedInternship) {
       return {
@@ -201,44 +241,7 @@ export class ResponseEngine {
       };
     }
 
-    // ── 7. SKILLS & TECHNOLOGIES ──────────────────────────────────
-    if (lowerQuery.includes('skill') || lowerQuery.includes('technologies') || lowerQuery.includes('tech stack') ||
-        lowerQuery.includes('what do you know') || lowerQuery.includes('what can you do') ||
-        lowerQuery.includes('tools') || lowerQuery.includes('expertise') || lowerQuery.includes('competencies')) {
-      const skillsText = Object.entries(skills).map(([category, items]) =>
-        `• **${category.replace(/([A-Z])/g, ' $1').trim()}** — ${items.join(', ')}`
-      ).join('\n');
-      return {
-        text: `Rohit's skill set spans four pillars:\n\n${skillsText}`,
-        actions: [
-          { type: 'open_github', label: 'GitHub Profile', url: social.github },
-          { type: 'download_resume', label: 'Download Resume', url: social.resume }
-        ]
-      };
-    }
-
-    if (lowerQuery.includes('python')) {
-      return {
-        text: "Python is Rohit's primary language for AI and backend work. He uses it for ML pipelines (TensorFlow, PyTorch), API development (FastAPI), automation, and data processing across most of his AI projects.",
-        actions: [{ type: 'view_project', label: 'View Python Projects', url: '#projects' }]
-      };
-    }
-
-    if (lowerQuery.includes('react')) {
-      return {
-        text: "React is Rohit's go-to frontend framework. He's used it across AutoFixNow, Expensifer, this portfolio, and more. He pairs it with TypeScript and Framer Motion for polished UIs.",
-        actions: [{ type: 'view_project', label: 'View React Projects', url: '#projects' }]
-      };
-    }
-
-    if (lowerQuery.includes('typescript') || lowerQuery === 'ts') {
-      return {
-        text: "TypeScript is Rohit's preferred language for scalable frontend and backend code. He uses it across this portfolio, Expensifer, and MediAI OS for type safety.",
-        actions: [{ type: 'open_github', label: 'GitHub Profile', url: social.github }]
-      };
-    }
-
-    // ── 8. PORTFOLIO & WEBSITE ────────────────────────────────────
+    // ── 10. PORTFOLIO & WEBSITE ───────────────────────────────────
     if (lowerQuery.includes('portfolio') || lowerQuery.includes('this website') || lowerQuery.includes('how was this built') ||
         lowerQuery.includes('built with') || lowerQuery.includes('this site') || lowerQuery.includes('this portfolio')) {
       return {
@@ -247,17 +250,36 @@ export class ResponseEngine {
       };
     }
 
-    // ── 9. EDUCATION ──────────────────────────────────────────────
+    // ── 11. EDUCATION / COLLEGE ───────────────────────────────────
     if (lowerQuery.includes('education') || lowerQuery.includes('college') || lowerQuery.includes('university') ||
         lowerQuery.includes('study') || lowerQuery.includes('degree') || lowerQuery.includes('academic') ||
-        lowerQuery.includes('btech') || lowerQuery.includes('b.tech') || lowerQuery.includes('bachelor')) {
+        lowerQuery.includes('btech') || lowerQuery.includes('b.tech') || lowerQuery.includes('bachelor') ||
+        lowerQuery.includes('graduated') || lowerQuery.includes('school')) {
       return {
-        text: `Rohit is ${persona.education}, actively building projects and gaining industry experience through internships. His education provides the theoretical foundation for his practical AI and full-stack work.`,
-        actions: [{ type: 'download_resume', label: 'Download Resume', url: social.resume }]
+        text: `Rohit is ${persona.education}. He's actively building projects and gaining industry experience through internships while completing his degree.`,
+        actions: [
+          { type: 'download_resume', label: 'Download Resume', url: social.resume },
+          { type: 'contact', label: 'Contact Rohit', url: '#contact' }
+        ]
       };
     }
 
-    // ── 10. LOCATION ─────────────────────────────────────────────
+    // ── 12. CONTACT DETAILS ───────────────────────────────────────
+    // Moved up and enhanced — now provides actual contact info
+    if (lowerQuery.includes('contact') || lowerQuery.includes('email') || lowerQuery.includes('get in touch') ||
+        lowerQuery.includes('message') || lowerQuery.includes('reach out') || lowerQuery.includes('hire') ||
+        lowerQuery.includes('opportunity') || lowerQuery.includes('collaborate') || lowerQuery.includes('work together') ||
+        lowerQuery.includes('contact detail') || lowerQuery.includes('contact info')) {
+      return {
+        text: `You can reach Rohit through:\n\n📧 **Email**: rohit.sharma.rnks@gmail.com\n💼 **LinkedIn**: linkedin.com/in/rohit-sharma225\n🐙 **GitHub**: github.com/rohit-sharma25\n\nOr use the contact form below. He's open to collaboration, internship opportunities, freelance projects, and full-time roles.`,
+        actions: [
+          { type: 'contact', label: 'Go to Contact Form', url: '#contact' },
+          { type: 'open_github', label: 'GitHub Profile', url: social.github }
+        ]
+      };
+    }
+
+    // ── 13. LOCATION ──────────────────────────────────────────────
     if (lowerQuery.includes('where are you from') || lowerQuery.includes('where do you live') ||
         lowerQuery.includes('location') || lowerQuery.includes('based') || lowerQuery.includes('hometown')) {
       return {
@@ -266,11 +288,11 @@ export class ResponseEngine {
       };
     }
 
-    // ── 11. SOCIAL / GITHUB ───────────────────────────────────────
+    // ── 14. SOCIAL / GITHUB ───────────────────────────────────────
     if (lowerQuery.includes('github') || lowerQuery.includes('social') || lowerQuery.includes('linkedin') ||
         lowerQuery.includes('connect with') || lowerQuery.includes('follow')) {
       return {
-        text: `You can find Rohit online:\n\n🐙 **GitHub**: github.com/rohit-sharma25\n💼 **LinkedIn**: linkedin.com/in/rohit-sharma225\n📧 **Email**: Reach out via the contact section below`,
+        text: `You can find Rohit online:\n\n🐙 **GitHub**: github.com/rohit-sharma25\n💼 **LinkedIn**: linkedin.com/in/rohit-sharma225\n📧 **Email**: rohit.sharma.rnks@gmail.com`,
         actions: [
           { type: 'open_github', label: 'GitHub Profile', url: social.github },
           { type: 'contact', label: 'Contact Rohit', url: '#contact' }
@@ -278,7 +300,7 @@ export class ResponseEngine {
       };
     }
 
-    // ── 12. BUILD PHILOSOPHY ──────────────────────────────────────
+    // ── 15. BUILD PHILOSOPHY ──────────────────────────────────────
     if (lowerQuery.includes('philosophy') || lowerQuery.includes('how do you think') ||
         lowerQuery.includes('approach') || lowerQuery.includes('manifesto') ||
         lowerQuery.includes('design philosophy') || lowerQuery.includes('build philosophy')) {
@@ -288,7 +310,7 @@ export class ResponseEngine {
       };
     }
 
-    // ── 13. CERTIFICATIONS ───────────────────────────────────────
+    // ── 16. CERTIFICATIONS ────────────────────────────────────────
     if (lowerQuery.includes('certification') || lowerQuery.includes('certificate') || lowerQuery.includes('learning journey')) {
       return {
         text: `Rohit has earned certifications across multiple domains:\n\n${certifications.map(c => `• ${c.title} — ${c.issuer}`).join('\n')}\n\nHe believes in continuous learning as a core habit.`,
@@ -296,7 +318,7 @@ export class ResponseEngine {
       };
     }
 
-    // ── 14. CURRENTLY LEARNING ────────────────────────────────────
+    // ── 17. CURRENTLY LEARNING ────────────────────────────────────
     if (lowerQuery.includes('currently reading') || lowerQuery.includes('books') || lowerQuery.includes('reading') ||
         lowerQuery.includes('learn') || lowerQuery.includes('studying') || lowerQuery.includes('self improvement')) {
       return {
@@ -305,7 +327,7 @@ export class ResponseEngine {
       };
     }
 
-    // ── 15. EXPERIENCE ────────────────────────────────────────────
+    // ── 18. EXPERIENCE ────────────────────────────────────────────
     if (lowerQuery.includes('experience') || lowerQuery.includes('background') || lowerQuery.includes('journey') ||
         lowerQuery.includes('career') || lowerQuery.includes('timeline')) {
       return {
@@ -317,7 +339,7 @@ export class ResponseEngine {
       };
     }
 
-    // ── 16. CASE STUDIES ──────────────────────────────────────────
+    // ── 19. CASE STUDIES ──────────────────────────────────────────
     if (lowerQuery.includes('case study') || lowerQuery.includes('case studies')) {
       return {
         text: "Rohit has in-depth case studies for his flagship projects like AutoFixNow and MediAI OS. These walk through the problem, approach, architecture, and results.",
@@ -328,7 +350,7 @@ export class ResponseEngine {
       };
     }
 
-    // ── 17. TOUR ──────────────────────────────────────────────────
+    // ── 20. TOUR ──────────────────────────────────────────────────
     if (lowerQuery.includes('tour') || lowerQuery.includes('guide me') || lowerQuery.includes('show me around') ||
         lowerQuery.includes('walk me through') || lowerQuery.includes('navigate') || lowerQuery.includes('take me')) {
       return {
@@ -337,7 +359,7 @@ export class ResponseEngine {
       };
     }
 
-    // ── 18. THANK YOU ─────────────────────────────────────────────
+    // ── 21. THANK YOU ─────────────────────────────────────────────
     if (lowerQuery.includes('thank') || lowerQuery.includes('thanks') || lowerQuery.includes('appreciate') ||
         lowerQuery.includes('grateful') || lowerQuery === 'ty') {
       return {
@@ -346,7 +368,7 @@ export class ResponseEngine {
       };
     }
 
-    // ── 19. GOODBYE ───────────────────────────────────────────────
+    // ── 22. GOODBYE ───────────────────────────────────────────────
     if (lowerQuery.includes('bye') || lowerQuery.includes('goodbye') || lowerQuery.includes('see you') ||
         lowerQuery.includes('farewell') || lowerQuery.includes('see ya') || lowerQuery === 'cya') {
       return {
@@ -355,17 +377,7 @@ export class ResponseEngine {
       };
     }
 
-    // ── 20. CONTACT ───────────────────────────────────────────────
-    if (lowerQuery.includes('contact') || lowerQuery.includes('email') || lowerQuery.includes('get in touch') ||
-        lowerQuery.includes('message') || lowerQuery.includes('reach out') || lowerQuery.includes('hire') ||
-        lowerQuery.includes('opportunity') || lowerQuery.includes('collaborate') || lowerQuery.includes('work together')) {
-      return {
-        text: "You can reach Rohit through the contact form at the bottom of this portfolio. He's open to collaboration, internship opportunities, freelance projects, and full-time roles. His inbox is always open!",
-        actions: [{ type: 'contact', label: 'Go to Contact Form', url: '#contact' }]
-      };
-    }
-
-    // ── 20. HELP ──────────────────────────────────────────────────
+    // ── 23. HELP ──────────────────────────────────────────────────
     if (lowerQuery.includes('help') || lowerQuery.includes('what can i ask') || lowerQuery.includes('commands') ||
         lowerQuery.includes('what can you') || lowerQuery === '/help') {
       return {
@@ -377,9 +389,9 @@ export class ResponseEngine {
       };
     }
 
-    // ── 23. AI / ML / RAG / DESIGN / DEPLOYMENT ───────────────────
-    if (lowerQuery.includes('artificial intelligence') || lowerQuery.includes('ai') || lowerQuery.includes('machine learning') ||
-        lowerQuery.includes('ml') || lowerQuery.includes('deep learning') || lowerQuery.includes('neural network')) {
+    // ── 24. AI / ML / RAG / DESIGN / DEPLOYMENT ───────────────────
+    if (lowerQuery.includes('artificial intelligence') || lowerQuery.includes('machine learning') ||
+        lowerQuery.includes('deep learning') || lowerQuery.includes('neural network')) {
       return {
         text: "Rohit explores AI across multiple projects — from RAG systems and NLP to computer vision and voice assistants. He's built tools using Python, TensorFlow, FastAPI, LangChain, and Gemini API.",
         actions: [{ type: 'view_project', label: 'View AI Projects', url: '#projects' }]
@@ -409,7 +421,20 @@ export class ResponseEngine {
       };
     }
 
-    // ── 24. ASTRA / R.AI ──────────────────────────────────────────
+    // ── 25. AI SKILLS (broad match — must be after specific AI project checks) ──
+    // Catches "ai", "his ai", "ai skills" etc. without matching project names
+    if (lowerQuery.includes('ai') && (lowerQuery.includes('skill') || lowerQuery.includes('know') ||
+        lowerQuery.includes('capabilit') || lowerQuery.includes('work with'))) {
+      return {
+        text: `Rohit's AI skills include:\n\n• **Core AI/ML** — Python, TensorFlow, PyTorch, Scikit-learn\n• **NLP & Language** — NLP, RAG, LangChain, Gemini API\n• **Vision & Speech** — Computer Vision, OpenCV, Speech Recognition\n• **Infrastructure** — FastAPI, RAG pipelines, Vector databases\n\nHe's applied these across 10+ AI projects including MediAI OS, SAHAYAK, FaceInsight, and EDITH.`,
+        actions: [
+          { type: 'view_project', label: 'View AI Projects', url: '#projects' },
+          { type: 'open_github', label: 'GitHub Profile', url: social.github }
+        ]
+      };
+    }
+
+    // ── 26. ASTRA / R.AI ──────────────────────────────────────────
     if (lowerQuery.includes('astra')) {
       return {
         text: "ASTRA is Rohit's freelance development project — separate from this portfolio. He's actively working on AI-powered products under the ASTRA brand.",

@@ -12,10 +12,10 @@ export const knowledgeBase = {
     name: 'Rohit Sharma',
     title: 'Computer Science Student',
     positioning: ['AI Explorer', 'Full Stack Developer', 'Product Builder'],
-    about: 'Computer Science student passionate about building AI-powered products and real-world software. Exploring intelligent systems, full-stack development, and freelance work at ASTRA.',
+    about: 'B.Tech Computer Science student at JIET College, Jodhpur, passionate about building AI-powered products and real-world software. Exploring intelligent systems, full-stack development, and freelance work at ASTRA.',
     email: 'rohit.sharma.rnks@gmail.com',
     location: 'India',
-    education: 'B.Tech Computer Science student',
+    education: 'B.Tech Computer Science student at JIET College, Jodhpur (under Rajasthan Technical University)',
   },
 
   // ── SOCIAL LINKS ─────────────────────────────────────────
