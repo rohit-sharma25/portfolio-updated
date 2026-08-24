@@ -1,8 +1,8 @@
-import React, { useRef, useState } from 'react';
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import React, { useRef, useState, useMemo, useEffect } from 'react';
+import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
 import { FullScreenCaseStudy, type CinematicProject } from '../ui/FullScreenCaseStudy';
 import { SectionHeading } from '../ui/SectionHeading';
-import { ShieldAlert, Cpu, HeartPulse, BrainCircuit, CreditCard, LayoutTemplate } from 'lucide-react';
+import { LayoutTemplate } from 'lucide-react';
 const PROJECTS_DATA: CinematicProject[] = [
   {
     id: 'autofixnow',
@@ -90,7 +90,7 @@ const PROJECTS_DATA: CinematicProject[] = [
     ],
     caseStudySections: [
       { title: 'The Problem', content: <p>AIIMS Jodhpur handles thousands of patients daily. A significant portion of administrative time is consumed answering repetitive, routine questions regarding department locations, scheduling, and basic protocols. This creates massive bottlenecks and frustrates patients who need immediate answers.</p> },
-      { title: 'Solution & Architecture', content: <p>We developed SAHAYAK, an enterprise-grade conversational AI assistant. Under the hood, it utilizes a robust NLP pipeline written in Python. To prevent hallucinations—a critical requirement in a medical setting—we implemented a Retrieval-Augmented Generation (RAG) architecture that strictly grounds the AI\'s responses in the hospital\'s verified internal documentation.</p> },
+      { title: 'Solution & Architecture', content: <p>We developed SAHAYAK, an enterprise-grade conversational AI assistant. Under the hood, it utilizes a robust NLP pipeline written in Python. To prevent hallucinations—a critical requirement in a medical setting—we implemented a Retrieval-Augmented Generation (RAG) architecture that strictly grounds the AI's responses in the hospital's verified internal documentation.</p> },
       { title: 'Challenges Faced', content: <p>The most difficult aspect was handling vernacular nuances and diverse phrasing from patients of different demographics. We continuously refined the intent classification model through active learning, significantly improving accuracy over the first three months of deployment.</p> },
       { title: 'Impact', content: <p>SAHAYAK successfully deflected a large percentage of Level 1 administrative queries, allowing front-desk staff to focus on complex patient needs. It operates 24/7, dramatically improving the overall patient experience and operational efficiency of the hospital.</p> }
     ]
@@ -119,7 +119,7 @@ const PROJECTS_DATA: CinematicProject[] = [
       { title: 'The Problem', content: <p>In the age of digital education, students consume hours of video lectures and read countless PDFs passively. Studies show that passive consumption leads to severe drop-offs in long-term retention compared to active recall methodologies.</p> },
       { title: 'The Solution', content: <p>I designed an AI pipeline that automatically transforms any passive media into an interactive curriculum. By simply pasting a YouTube link or uploading a PDF, the system extracts the core concepts, generates concise summaries, and dynamically creates flashcards and quizzes tailored to the material.</p> },
       { title: 'Architecture & Tech Stack', content: <p>The prototype is built using Gradio for a rapid, interactive UI. It orchestrates several APIs: a transcription service for extracting video text, a document parser for PDFs, and an LLM pipeline specifically prompted to extract key-value pairs suitable for active recall generation.</p> },
-      { title: 'Future Vision', content: <p>The ultimate vision is to integrate spaced repetition algorithms directly into the generated flashcards, creating a fully autonomous study companion that adapts to the user\'s unique learning curve.</p> }
+      { title: 'Future Vision', content: <p>The ultimate vision is to integrate spaced repetition algorithms directly into the generated flashcards, creating a fully autonomous study companion that adapts to the user's unique learning curve.</p> }
     ]
   },
   {
@@ -132,7 +132,7 @@ const PROJECTS_DATA: CinematicProject[] = [
     problem: 'Manual expense tracking is tedious, leading to abandoned budgets and poor financial visibility.',
     imageUrl: '/expensifer.png',
     liveUrl: 'https://expensifier-ashy.vercel.app/',
-    githubUrl: 'https://github.com/rohit-sharma25/Expensifier',
+    githubUrl: 'https://github.com/rohit-sharma25/Expensifer',
     bgGradient: 'rgba(255, 255, 255, 0.04)',
     metrics: [
       { label: 'Role', value: 'Full Stack Dev' },
@@ -162,6 +162,56 @@ export function FeaturedProductsCinematic() {
     offset: ['start start', 'end end']
   });
 
+  const numCards = PROJECTS_DATA.length;
+  const maxProgress = numCards > 1 ? numCards - 1 : 1;
+
+  // Pre-compute per-card constants
+  const cardTransforms = useMemo(() =>
+    PROJECTS_DATA.map((_, index) => {
+      const startProgress = index / maxProgress;
+      const targetScale = 1 - (numCards - 1 - index) * 0.03;
+      const scaleDiff = 1 - targetScale;
+      return {
+        stickyTop: 80 + index * 15,
+        startProgress,
+        scaleDiff,
+        oneMinusStart: 1 - startProgress,
+      };
+    }),
+    [numCards, maxProgress]
+  );
+
+  // Store refs to the inner motion.div elements so we can mutate them directly
+  // without going through React or CSS custom properties
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const overlayRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  // Drive all card transforms via a SINGLE scroll listener → direct DOM mutation
+  // No React re-renders, no CSS variable style invalidation
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    for (let i = 0; i < cardTransforms.length; i++) {
+      const t = cardTransforms[i];
+      const cardEl = cardRefs.current[i];
+      const overlayEl = overlayRefs.current[i];
+
+      const rawScale = 1 - Math.max(0, latest - t.startProgress) * (t.scaleDiff / t.oneMinusStart);
+      const scale = latest <= t.startProgress ? 1 : Math.min(1, rawScale);
+      const overlayOpacity = latest <= t.startProgress ? 0 : Math.min(0.4, (latest - t.startProgress) / t.oneMinusStart * 0.4);
+
+      // Direct DOM mutation — no React, no CSS variables, no style invalidation
+      if (cardEl) cardEl.style.transform = `scale(${scale})`;
+      if (overlayEl) overlayEl.style.opacity = String(overlayOpacity);
+    }
+  });
+
+  // Cleanup refs on unmount
+  useEffect(() => {
+    return () => {
+      cardRefs.current = [];
+      overlayRefs.current = [];
+    };
+  }, []);
+
   return (
     <section id="product" ref={containerRef} className="relative bg-[var(--color-background)] pb-[10vh]">
       
@@ -175,52 +225,37 @@ export function FeaturedProductsCinematic() {
 
       <div className="relative w-full">
         {PROJECTS_DATA.map((project, index) => {
-          const numCards = PROJECTS_DATA.length;
-          const maxProgress = numCards > 1 ? (numCards - 1) : 1;
-          const startProgress = index / maxProgress;
-          const targetScale = 1 - (numCards - 1 - index) * 0.03;
-
-          const scale = useTransform(
-            scrollYProgress,
-            [startProgress, 1],
-            [1, targetScale]
-          );
-
-          const overlayOpacity = useTransform(
-            scrollYProgress,
-            [startProgress, 1],
-            [0, 0.4]
-          );
-
-          const stickyTop = 80 + index * 15;
+          const ct = cardTransforms[index];
 
           return (
             <div 
               key={project.id} 
               className="sticky w-full flex justify-center px-3 sm:px-4 md:px-8"
               style={{ 
-                top: stickyTop,
+                top: ct.stickyTop,
                 height: '100vh',
                 zIndex: index 
               }}
               data-ai-context={project.id}
             >
-              <motion.div 
-                style={{ 
-                  scale,
-                  transformOrigin: 'top center'
-                }}
+              {/* Outer motion.div only for initial mount animation — scale is driven by direct DOM mutation */}
+              <div
+                ref={(el) => { cardRefs.current[index] = el; }}
                 className="relative w-full max-w-[1400px] h-[calc(100vh-80px)] sm:h-[calc(100vh-100px)] lg:h-[calc(100vh-120px)] rounded-[1.8rem] sm:rounded-[2.5rem] overflow-hidden border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] shadow-2xl bg-[var(--color-background)]"
+                style={{ 
+                  transformOrigin: 'top center',
+                  willChange: 'transform'
+                }}
               >
-                {/* Dark depth overlay */}
-                <motion.div 
+                {/* Dark depth overlay — opacity driven by direct DOM mutation */}
+                <div 
+                  ref={(el) => { overlayRefs.current[index] = el; }}
                   className="absolute inset-0 bg-black pointer-events-none z-50"
-                  style={{ opacity: overlayOpacity }}
                 />
 
                 {/* Dynamic Background Light */}
                 <div 
-                  className="absolute inset-0 pointer-events-none transition-opacity duration-1000 z-0"
+                  className="absolute inset-0 pointer-events-none z-0"
                   style={{
                     background: `radial-gradient(circle at 50% 50%, ${project.bgGradient}, transparent 70%)`
                   }}
@@ -234,7 +269,7 @@ export function FeaturedProductsCinematic() {
                       <motion.div 
                         initial={{ opacity: 0, y: 30 }}
                         whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: false, margin: "-20%" }}
+                        viewport={{ once: true, margin: "-20%" }}
                         transition={{ duration: 0.8 }}
                         className="mb-6 sm:mb-12"
                       >
@@ -272,7 +307,7 @@ export function FeaturedProductsCinematic() {
                             key={idx}
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ margin: "-20% 0px -20% 0px" }}
+                            viewport={{ once: true, margin: "-20% 0px -20% 0px" }}
                             transition={{ duration: 0.6 }}
                             className="border-l-2 border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] pl-4 sm:pl-6"
                           >
@@ -292,7 +327,7 @@ export function FeaturedProductsCinematic() {
                       <motion.div 
                         initial={{ opacity: 0, scale: 0.9, rotateY: 10 }}
                         whileInView={{ opacity: 1, scale: 1, rotateY: 0 }}
-                        viewport={{ margin: "-20%" }}
+                        viewport={{ once: true, margin: "-20%" }}
                         transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
                         className="relative w-full aspect-[16/10] sm:aspect-[4/3] rounded-[1.5rem] sm:rounded-[2rem] overflow-hidden bg-gradient-to-br from-[color-mix(in_srgb,var(--color-text-main)_5%,transparent)] to-transparent border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] shadow-2xl backdrop-blur-md"
                         style={{ transformPerspective: 1000 }}
@@ -310,7 +345,7 @@ export function FeaturedProductsCinematic() {
 
                   </div>
                 </div>
-              </motion.div>
+              </div>
             </div>
           );
         })}

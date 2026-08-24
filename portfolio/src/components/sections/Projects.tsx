@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo, type MouseEvent } from 'react';
+import { useRef, useState, useMemo, useCallback, useEffect, type MouseEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SectionHeading } from '../ui/SectionHeading';
 import { ExternalLink, Code2, LayoutTemplate } from 'lucide-react';
@@ -36,21 +36,42 @@ const ALL_FILTER_TAGS: FilterTag[] = ['All', 'AI/ML', 'Python', 'Development', '
 
 function ProjectCard({ project, index, onOpenCaseStudy }: { project: Project; index: number; onOpenCaseStudy: (p: Project) => void }) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const [rotation, setRotation] = useState({ x: 0, y: 0 });
+  const rafRef = useRef<number>(0);
   const liveHref = isValidLink(project.liveUrl) ? project.liveUrl : undefined;
   const githubHref = isValidLink(project.githubUrl) ? project.githubUrl : undefined;
 
-  const handleMouseMove = (e: MouseEvent) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-    setRotation({ x: (y - centerY) / 16, y: (centerX - x) / 16 });
-  };
+  // Direct DOM mutation for tilt — no React re-renders at 144Hz
+  const handleMouseMove = useCallback((e: MouseEvent) => {
+    cancelAnimationFrame(rafRef.current);
 
-  const handleMouseLeave = () => setRotation({ x: 0, y: 0 });
+    rafRef.current = requestAnimationFrame(() => {
+      const el = cardRef.current;
+      if (!el) return;
+      // Read client coords INSIDE rAF to avoid stale closure
+      const rect = el.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      const rotateX = (y - centerY) / 16;
+      const rotateY = (centerX - x) / 16;
+      // Direct DOM mutation — bypasses React and Framer Motion entirely
+      el.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
+  }, []);
+
+  const handleMouseLeave = useCallback(() => {
+    cancelAnimationFrame(rafRef.current);
+    const el = cardRef.current;
+    if (!el) return;
+    // Smooth reset via CSS transition (already on the element)
+    el.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+  }, []);
+
+  // Cleanup rAF on unmount
+  useEffect(() => {
+    return () => cancelAnimationFrame(rafRef.current);
+  }, []);
 
   return (
     <motion.div
@@ -60,14 +81,17 @@ function ProjectCard({ project, index, onOpenCaseStudy }: { project: Project; in
       transition={{ duration: 0.6, delay: index * 0.06 }}
       className="group relative"
     >
-      <motion.div
+      <div
         ref={cardRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        animate={{ rotateX: rotation.x, rotateY: rotation.y }}
-        transition={{ type: 'spring', stiffness: 220, damping: 20 }}
-        className="relative rounded-3xl overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/25 transition-all duration-500 h-full flex flex-col justify-between shadow-xl hover:shadow-[0_15px_40px_rgba(0,0,0,0.15)]"
-        style={{ transformStyle: 'preserve-3d', perspective: 1000 }}
+        className="relative rounded-3xl overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/25 h-full flex flex-col justify-between shadow-xl hover:shadow-[0_15px_40px_rgba(0,0,0,0.15)]"
+        style={{
+          transformStyle: 'preserve-3d',
+          transform: 'perspective(1000px) rotateX(0deg) rotateY(0deg)',
+          transition: 'transform 0.15s ease-out, border-color 0.3s ease, box-shadow 0.3s ease',
+          willChange: 'transform'
+        }}
       >
         {/* Large Screenshot Image Area */}
         <div className="relative h-60 md:h-64 overflow-hidden bg-[var(--color-secondary)] border-b border-[var(--color-border)] group">
@@ -75,7 +99,8 @@ function ProjectCard({ project, index, onOpenCaseStudy }: { project: Project; in
             <img
               src={project.imageUrl}
               alt={project.title}
-              className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out"
+              className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+              style={{ willChange: 'transform' }}
               loading="lazy"
             />
           ) : (
@@ -93,7 +118,8 @@ function ProjectCard({ project, index, onOpenCaseStudy }: { project: Project; in
 
         {/* Content & Apple-style minimal typography */}
         <div className="p-6 md:p-7 flex flex-col justify-between flex-1">
-          <div>              <h3 className="text-xl font-medium text-[var(--color-text-main)] mb-2 font-heading tracking-tight group-hover:text-[var(--color-primary)] transition-colors">
+          <div>
+            <h3 className="text-xl font-medium text-[var(--color-text-main)] mb-2 font-heading tracking-tight group-hover:text-[var(--color-primary)] transition-colors duration-300">
               {project.title}
             </h3>
             <p className="text-[var(--color-text-muted)] text-xs md:text-sm leading-relaxed mb-6 font-body line-clamp-2">
@@ -101,7 +127,7 @@ function ProjectCard({ project, index, onOpenCaseStudy }: { project: Project; in
             </p>
           </div>
 
-          {/* Actions - Primary white pill & secondary thin outline */}
+          {/* Actions */}
           <div className="flex items-center gap-3 pt-2">
             <button
               onClick={() => onOpenCaseStudy(project)}
@@ -133,7 +159,7 @@ function ProjectCard({ project, index, onOpenCaseStudy }: { project: Project; in
                   href={githubHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition-colors ml-auto"
+                  className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition-colors duration-300 ml-auto"
                 >
                   <Code2 className="w-3.5 h-3.5" />
                   <span>Code</span>
@@ -147,7 +173,7 @@ function ProjectCard({ project, index, onOpenCaseStudy }: { project: Project; in
             )}
           </div>
         </div>
-      </motion.div>
+      </div>
     </motion.div>
   );
 }
