@@ -131,16 +131,19 @@ export const BackgroundEffects = ({ theme }: { theme: 'dark' | 'light' }) => {
     : 'rgba(0, 0, 0, 0.04)';
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" style={{ transform: 'translateZ(0)' }}>
       <canvas
         ref={canvasRef}
         className="absolute inset-0 h-full w-full"
+        style={{ transform: 'translateZ(0)', willChange: 'contents' }}
       />
       <div
         ref={glowRef}
         className="absolute inset-0 transition-opacity duration-300"
         style={{
           background: `radial-gradient(800px circle at -1000px -1000px, ${glowColor}, transparent 40%)`,
+          transform: 'translateZ(0)',
+          willChange: 'background',
         }}
       />
     </div>

@@ -1,5 +1,5 @@
 import React, { useRef, useState, useMemo, useEffect } from 'react';
-import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
+import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
 import { FullScreenCaseStudy, type CinematicProject } from '../ui/FullScreenCaseStudy';
 import { SectionHeading } from '../ui/SectionHeading';
 import { LayoutTemplate } from 'lucide-react';
@@ -12,7 +12,7 @@ const PROJECTS_DATA: CinematicProject[] = [
     status: 'Flagship Product',
     badge: 'Featured',
     problem: 'Vehicle breakdowns create immense stress, and finding immediate reliable help is often a fragmented, slow process.',
-    imageUrl: '/AutoFixNow.png',
+    imageUrl: '/AutoFixNow.webp',
     liveUrl: 'https://autofixnow.onrender.com',
     githubUrl: 'https://github.com/rohit-sharma25/AutoFixNow',
     bgGradient: 'rgba(255, 255, 255, 0.04)',
@@ -43,7 +43,7 @@ const PROJECTS_DATA: CinematicProject[] = [
     status: 'Active',
     badge: 'Innovation',
     problem: 'Healthcare data is siloed, and medical professionals spend too much time navigating disparate systems instead of focusing on patient care.',
-    imageUrl: '/medi-1.png',
+    imageUrl: '/medi-1.webp',
     liveUrl: 'https://medi-ai-os.vercel.app/',
     githubUrl: 'https://github.com/rohit-sharma25/MediAI-OS',
     bgGradient: 'rgba(255, 255, 255, 0.04)',
@@ -73,7 +73,7 @@ const PROJECTS_DATA: CinematicProject[] = [
     status: 'Deployed',
     badge: 'Impact',
     problem: 'Patients in large hospitals often feel lost navigating departments, understanding prescriptions, and managing appointments.',
-    imageUrl: '/sahayak.png',
+    imageUrl: '/sahayak.webp',
     liveUrl: '',
     githubUrl: 'https://github.com/rohit-sharma25/AIIMS_Hospital_Query-bot',
     bgGradient: 'rgba(255, 255, 255, 0.04)',
@@ -103,7 +103,7 @@ const PROJECTS_DATA: CinematicProject[] = [
     status: 'Prototyping',
     badge: 'Concept',
     problem: 'Passive video consumption leads to low retention and engagement in online learning.',
-    imageUrl: '/entarative learning.png',
+    imageUrl: '/entarative learning.webp',
     bgGradient: 'rgba(255, 255, 255, 0.04)',
     metrics: [
       { label: 'Role', value: 'Creator' },
@@ -130,7 +130,7 @@ const PROJECTS_DATA: CinematicProject[] = [
     status: 'Live',
     badge: 'Utility',
     problem: 'Manual expense tracking is tedious, leading to abandoned budgets and poor financial visibility.',
-    imageUrl: '/expensifer.png',
+    imageUrl: '/expensifer.webp',
     liveUrl: 'https://expensifier-ashy.vercel.app/',
     githubUrl: 'https://github.com/rohit-sharma25/Expensifer',
     bgGradient: 'rgba(255, 255, 255, 0.04)',
@@ -244,7 +244,9 @@ export function FeaturedProductsCinematic() {
                 className="relative w-full max-w-[1400px] h-[calc(100vh-80px)] sm:h-[calc(100vh-100px)] lg:h-[calc(100vh-120px)] rounded-[1.8rem] sm:rounded-[2.5rem] overflow-hidden border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] shadow-2xl bg-[var(--color-background)]"
                 style={{ 
                   transformOrigin: 'top center',
-                  willChange: 'transform'
+                  willChange: 'transform',
+                  backfaceVisibility: 'hidden',
+                  WebkitBackfaceVisibility: 'hidden',
                 }}
               >
                 {/* Dark depth overlay — opacity driven by direct DOM mutation */}

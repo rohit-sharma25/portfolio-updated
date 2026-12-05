@@ -9,7 +9,7 @@ export interface ContextAction {
   type: ContextActionType;
   label: string;
   url?: string;
-  payload?: any;
+  payload?: unknown;
 }
 
 export interface AIResponse {
@@ -164,7 +164,6 @@ export class ResponseEngine {
         lowerQuery.includes('latest') || lowerQuery.includes('recent') || hasWord(lowerQuery, 'now') ||
         lowerQuery.includes('active')) {
       // Filter projects that have live URLs (indicating active status)
-      const activeProjects = projects.filter(p => p.live && p.live !== '#');
       const featuredNames = ['AutoFixNow', 'MediAI OS', 'SAHAYAK', 'Expensifer'];
       const featured = projects.filter(p => featuredNames.includes(p.name));
 

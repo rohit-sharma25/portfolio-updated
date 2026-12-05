@@ -1,11 +1,7 @@
 import { useRef, useEffect, useCallback, useState } from 'react';
-import { motion, useMotionValue, useSpring, useTransform, animate } from 'framer-motion';
+import { motion, useMotionValue, useSpring, useTransform, animate, type PanInfo } from 'framer-motion';
 
-const AVATAR_SRC = '/avatar.png'; // Assuming it exists in public folder
-
-interface HeroIdCardProps {
-  containerRef: React.RefObject<HTMLDivElement | null>;
-}
+const AVATAR_SRC = '/avatar.webp';
 
 // ── Dummy QR Code Component ──
 const QRCode = () => (
@@ -29,7 +25,7 @@ const QRCode = () => (
   </svg>
 );
 
-export function HeroIdCard({ containerRef }: HeroIdCardProps) {
+export function HeroIdCard() {
   // ── Responsive dimensions ────────────────────────────────────
   const [dims, setDims] = useState({ w: 260, h: 380, photoH: 260 });
 
@@ -81,7 +77,6 @@ export function HeroIdCard({ containerRef }: HeroIdCardProps) {
   // ── State ────────────────────────────────────────────────────
   const [isFlipped, setIsFlipped] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const [hasInteracted, setHasInteracted] = useState(false);
   const flipRotateY = useSpring(0, { stiffness: 100, damping: 20 });
 
   useEffect(() => {
@@ -171,12 +166,9 @@ export function HeroIdCard({ containerRef }: HeroIdCardProps) {
   // ── Handlers ────────────────────────────────────────────
   const handleDoubleClick = useCallback(() => setIsFlipped((f) => !f), []);
 
-  const handleDragStart = useCallback(() => {
-    setIsDragging(true);
-    setHasInteracted(true);
-  }, []);
+  const handleDragStart = useCallback(() => setIsDragging(true), []);
 
-  const handleDragEnd = useCallback((_: any, info: any) => {
+  const handleDragEnd = useCallback((_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     setIsDragging(false);
 
     // Multi-stage spring physics for the pendulum release

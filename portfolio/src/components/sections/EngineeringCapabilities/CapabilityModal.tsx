@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Network, BookOpen, Wrench, CheckCircle } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import type { CapabilityPillar, Technology } from './data';
+import type { CapabilityPillar } from './data';
 import { createPortal } from 'react-dom';
 
 interface CapabilityModalProps {
@@ -10,16 +10,12 @@ interface CapabilityModalProps {
 }
 
 export function CapabilityModal({ capability, onClose }: CapabilityModalProps) {
-  const [selectedTech, setSelectedTech] = useState<Technology | null>(null);
-
-  // Reset selected tech when capability changes
-  useEffect(() => {
-    if (capability && capability.technologies.length > 0) {
-      setSelectedTech(capability.technologies[0]);
-    } else {
-      setSelectedTech(null);
-    }
-  }, [capability]);
+  const [techSelection, setTechSelection] = useState<{ capabilityId: string; techName: string } | null>(null);
+  const selectedTech = capability
+    ? capability.technologies.find(
+        (tech) => tech.name === techSelection?.techName && capability.id === techSelection.capabilityId
+      ) ?? capability.technologies[0] ?? null
+    : null;
 
   // Prevent background scrolling
   useEffect(() => {
@@ -85,7 +81,7 @@ export function CapabilityModal({ capability, onClose }: CapabilityModalProps) {
                     {productionReady.map(tech => (
                       <button
                         key={tech.name}
-                        onClick={() => setSelectedTech(tech)}
+                        onClick={() => setTechSelection({ capabilityId: capability.id, techName: tech.name })}
                         className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 ${
                           selectedTech?.name === tech.name 
                             ? 'bg-[var(--color-primary)] text-[var(--color-background)] shadow-lg shadow-[var(--color-primary)]/20' 
@@ -110,7 +106,7 @@ export function CapabilityModal({ capability, onClose }: CapabilityModalProps) {
                     {building.map(tech => (
                       <button
                         key={tech.name}
-                        onClick={() => setSelectedTech(tech)}
+                        onClick={() => setTechSelection({ capabilityId: capability.id, techName: tech.name })}
                         className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 ${
                           selectedTech?.name === tech.name 
                             ? 'bg-[#3B82F6] text-white shadow-lg shadow-[#3B82F6]/20' 
@@ -135,7 +131,7 @@ export function CapabilityModal({ capability, onClose }: CapabilityModalProps) {
                     {exploring.map(tech => (
                       <button
                         key={tech.name}
-                        onClick={() => setSelectedTech(tech)}
+                        onClick={() => setTechSelection({ capabilityId: capability.id, techName: tech.name })}
                         className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 ${
                           selectedTech?.name === tech.name 
                             ? 'bg-[#22D3EE] text-[#050505] shadow-lg shadow-[#22D3EE]/20' 

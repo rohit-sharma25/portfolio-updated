@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { Mail, ArrowUpRight, Menu, X } from 'lucide-react';
 
@@ -83,32 +83,44 @@ function FilmGrain() {
     if (!ctx) return;
 
     let animId: number;
-    const SIZE = 300;
+    let isIntersecting = true;
+    const SIZE = 250;
     canvas.width = SIZE;
     canvas.height = SIZE;
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isIntersecting = entry.isIntersecting;
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(canvas);
+
     let frame = 0;
     const loop = () => {
-      // Pause when tab hidden
-      if (document.visibilityState === 'hidden') {
+      // Pause when tab is hidden or element is off-screen
+      if (document.visibilityState === 'hidden' || !isIntersecting) {
         animId = requestAnimationFrame(loop);
         return;
       }
       frame++;
-      if (frame % 6 === 0) { // Reduced from every 4th to every 6th frame
+      if (frame % 6 === 0) {
         const imgData = ctx.createImageData(SIZE, SIZE);
         const d = imgData.data;
         for (let i = 0; i < d.length; i += 4) {
           const v = Math.random() * 255;
           d[i] = v; d[i + 1] = v; d[i + 2] = v;
-          d[i + 3] = 13;
+          d[i + 3] = 12;
         }
         ctx.putImageData(imgData, 0, 0);
       }
       animId = requestAnimationFrame(loop);
     };
     loop();
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      cancelAnimationFrame(animId);
+      observer.disconnect();
+    };
   }, []);
 
   return (
@@ -116,7 +128,7 @@ function FilmGrain() {
       ref={canvasRef}
       aria-hidden="true"
       className="absolute inset-0 w-full h-full pointer-events-none z-[1] mix-blend-soft-light"
-      style={{ opacity: 0.12, imageRendering: 'pixelated' }}
+      style={{ opacity: 0.12, imageRendering: 'pixelated', transform: 'translateZ(0)' }}
     />
   );
 }
@@ -260,7 +272,7 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
               transition={{ duration: 0.6, delay: 0.08 + i * 0.07, ease: [0.16, 1, 0.3, 1] }}
               className="relative group py-1"
               style={{ transition: 'color 0.28s ease', color: 'inherit' }}
-              whileHover={{ color: isLight ? '#111111' : '#FFFFFF', y: -1 } as any}
+              whileHover={{ color: isLight ? '#111111' : '#FFFFFF', y: -1 }}
             >
               {item.label}
               <span
@@ -528,9 +540,9 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
                 }}
               >
                 <img
-                  src="/rohit_nobg.png"
+                  src="/rohit_nobg.webp"
                   onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).src = '/rohit.png';
+                    (e.currentTarget as HTMLImageElement).src = '/rohit.webp';
                   }}
                   alt="Rohit Sharma"
                   loading="eager"
@@ -629,7 +641,16 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
             >
               {/* Secondary — Let's Build Together */}
               <motion.button
-                onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+                onClick={() => {
+                  const target = document.getElementById('contact');
+                  if (!target) return;
+                  const lenis = window.__lenis;
+                  if (lenis) {
+                    lenis.scrollTo(target, { duration: 1.2 });
+                  } else {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
                 onMouseEnter={() => setSecondaryHover(true)}
                 onMouseLeave={() => setSecondaryHover(false)}
                 whileHover={{ y: -2 }}
@@ -665,7 +686,16 @@ export function Hero({ theme, toggleTheme }: HeroProps) {
 
               {/* Primary — Explore My Work */}
               <motion.button
-                onClick={() => document.getElementById('product')?.scrollIntoView({ behavior: 'smooth' })}
+                onClick={() => {
+                  const target = document.getElementById('product');
+                  if (!target) return;
+                  const lenis = window.__lenis;
+                  if (lenis) {
+                    lenis.scrollTo(target, { duration: 1.2 });
+                  } else {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
                 onMouseEnter={() => setPrimaryHover(true)}
                 onMouseLeave={() => setPrimaryHover(false)}
                 whileHover={{ y: -2 }}

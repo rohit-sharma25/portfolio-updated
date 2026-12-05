@@ -13,17 +13,22 @@ export function SectionHeading({ title, subtitle, className = '' }: SectionHeadi
 
   useGSAP(() => {
     if (!container.current) return;
+    const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     
     const elements = container.current.children;
+    if (prefersReducedMotion) {
+      gsap.set(elements, { opacity: 1, y: 0 });
+      return;
+    }
+
     gsap.fromTo(
       elements,
-      { y: 50, opacity: 0, rotationX: -15 },
+      { y: 24, opacity: 0 },
       {
         y: 0,
         opacity: 1,
-        rotationX: 0,
-        stagger: 0.1,
-        duration: 1,
+        stagger: 0.08,
+        duration: 0.8,
         ease: 'power3.out',
         scrollTrigger: {
           trigger: container.current,

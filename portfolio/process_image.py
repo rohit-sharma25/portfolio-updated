@@ -3,7 +3,7 @@ from PIL import Image, ImageEnhance, ImageFilter
 import numpy as np
 
 # Load image
-img = Image.open('public/rohit.png').convert('RGBA')
+img = Image.open('public/rohit.webp').convert('RGBA')
 
 # Remove background
 nobg = rembg.remove(img)
@@ -32,5 +32,5 @@ gray_final = enhancer_b.enhance(1.05)
 
 # Merge back with transparent background alpha channel
 final_nobg = Image.merge('RGBA', (gray_final, gray_final, gray_final, alpha))
-final_nobg.save('public/rohit_nobg.png')
-print('Successfully generated public/rohit_nobg.png!')
+final_nobg.save('public/rohit_nobg.webp')
+print('Successfully generated public/rohit_nobg.webp!')

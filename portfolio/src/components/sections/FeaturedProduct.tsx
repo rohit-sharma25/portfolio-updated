@@ -44,7 +44,7 @@ export function FeaturedProduct() {
           >
             {/* AutoFixNow Image */}
             <img
-              src="/AutoFixNow.png"
+              src="/AutoFixNow.webp"
               alt="AutoFixNow platform preview"
               className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
               loading="lazy"

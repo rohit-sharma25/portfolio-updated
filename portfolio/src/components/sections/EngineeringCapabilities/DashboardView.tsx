@@ -21,6 +21,41 @@ interface GithubStats {
   latestCommit: string | null;
 }
 
+interface GitHubRepository {
+  language: string | null;
+  name: string;
+  html_url: string;
+  stargazers_count: number;
+}
+
+interface GitHubEvent {
+  type: string;
+  payload?: {
+    commits?: { message: string }[];
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isGitHubRepository(value: unknown): value is GitHubRepository {
+  return isRecord(value)
+    && (value.language === null || typeof value.language === 'string')
+    && typeof value.name === 'string'
+    && typeof value.html_url === 'string'
+    && typeof value.stargazers_count === 'number';
+}
+
+function isGitHubEvent(value: unknown): value is GitHubEvent {
+  if (!isRecord(value) || typeof value.type !== 'string') return false;
+  if (!isRecord(value.payload) || value.payload.commits === undefined) return true;
+  return Array.isArray(value.payload.commits)
+    && value.payload.commits.every(
+      (commit: unknown) => isRecord(commit) && typeof commit.message === 'string'
+    );
+}
+
 export function DashboardView({ onSelectCapability }: DashboardViewProps) {
   const [githubStats, setGithubStats] = useState<GithubStats>({ topLanguage: 'Loading...', topRepo: null, latestCommit: 'Fetching...' });
 
@@ -31,12 +66,13 @@ export function DashboardView({ onSelectCapability }: DashboardViewProps) {
         const username = 'rohit-sharma25'; // Configured username
         const reposRes = await fetch(`https://api.github.com/users/${username}/repos?sort=updated&per_page=10`);
         if (!reposRes.ok) return;
-        const repos = await reposRes.json();
-        if (!Array.isArray(repos)) return;
+        const reposPayload: unknown = await reposRes.json();
+        if (!Array.isArray(reposPayload)) return;
+        const repos = reposPayload.filter(isGitHubRepository);
         
         // Find top language
-        const languages = repos.map((r: any) => r.language).filter(Boolean);
-        const langCounts = languages.reduce((acc: any, lang: string) => {
+        const languages = repos.map((repo) => repo.language).filter((lang): lang is string => Boolean(lang));
+        const langCounts = languages.reduce<Record<string, number>>((acc, lang) => {
           acc[lang] = (acc[lang] || 0) + 1;
           return acc;
         }, {});
@@ -62,9 +98,9 @@ export function DashboardView({ onSelectCapability }: DashboardViewProps) {
         try {
           const eventsRes = await fetch(`https://api.github.com/users/${username}/events/public?per_page=5`);
           if (eventsRes.ok) {
-            const events = await eventsRes.json();
-            if (Array.isArray(events)) {
-              const pushEvent = events.find((e: any) => e.type === 'PushEvent');
+            const eventsPayload: unknown = await eventsRes.json();
+            if (Array.isArray(eventsPayload)) {
+              const pushEvent = eventsPayload.filter(isGitHubEvent).find((event) => event.type === 'PushEvent');
               if (pushEvent?.payload?.commits && Array.isArray(pushEvent.payload.commits) && pushEvent.payload.commits.length > 0) {
                 latestCommitMsg = pushEvent.payload.commits[0].message;
               }

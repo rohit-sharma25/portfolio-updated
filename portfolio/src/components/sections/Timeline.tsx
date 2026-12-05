@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Trophy, Code, Rocket, Brain, ChevronDown, Award, FileText } from 'lucide-react';
 import { SectionHeading } from '../ui/SectionHeading';
@@ -10,6 +10,46 @@ function isValidDocLink(url?: string) {
   return !!url && url.trim() !== '' && url.trim() !== '#';
 }
 
+interface ExperienceBase {
+  id: number;
+  company: string;
+  role: string;
+  duration: string;
+  project?: string;
+  achievement?: string;
+  badges: string[];
+  icon: ReactNode;
+}
+
+interface InternshipExperience extends ExperienceBase {
+  type: 'internship';
+  expanded: {
+    responsibilities: string;
+    projects: string;
+    technologies: string[];
+    skillsLearned: string;
+    reflection: string;
+    certificate?: string;
+    offerLetter?: string;
+  };
+}
+
+interface HackathonExperience extends ExperienceBase {
+  type: 'hackathon';
+  expanded: {
+    problem: string;
+    solution: string;
+    leadership: string;
+    team: string;
+    technologies: string[];
+    outcome: string;
+    futureScope: string;
+    certificate?: string;
+  };
+}
+
+type Experience = InternshipExperience | HackathonExperience;
+
 export function Timeline() {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -19,12 +59,12 @@ export function Timeline() {
 
   const lineHeight = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
   
-  const [selectedExperience, setSelectedExperience] = useState<typeof experiences[0] | null>(null);
+  const [selectedExperience, setSelectedExperience] = useState<Experience | null>(null);
 
-  const openModal = (exp: typeof experiences[0]) => setSelectedExperience(exp);
+  const openModal = (exp: Experience) => setSelectedExperience(exp);
   const closeModal = () => setSelectedExperience(null);
 
-  const experiences = [
+  const experiences: Experience[] = [
     {
       id: 1,
       type: 'internship',
@@ -206,9 +246,9 @@ export function Timeline() {
                           <div className="flex-1 min-w-0">
                             {/* Badges row */}
                             <div className="flex flex-wrap items-center gap-2 mb-3">
-                              {(exp as any).achievement && (
+                              {exp.achievement && (
                                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono tracking-wider uppercase bg-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] text-[var(--color-text-main)] border border-[color-mix(in_srgb,var(--color-text-main)_20%,transparent)]">
-                                  {(exp as any).achievement}
+                                  {exp.achievement}
                                 </span>
                               )}
                               {exp.badges.map((badge, idx) => (
@@ -223,9 +263,9 @@ export function Timeline() {
 
                             {/* Company / Project title */}
                             <h3 className="text-lg md:text-xl font-medium font-heading text-[var(--color-text-main)] leading-tight mb-1 transition-colors break-words">
-                              {(exp as any).project ? (exp as any).project : exp.company}
+                              {exp.project ?? exp.company}
                             </h3>
-                            {(exp as any).project && (
+                            {exp.project && (
                               <p className="text-xs font-mono text-[color-mix(in_srgb,var(--color-text-main)_40%,transparent)] mb-2">
                                 @ {exp.company}
                               </p>
@@ -261,7 +301,7 @@ export function Timeline() {
       <JourneyModal
         isOpen={selectedExperience !== null}
         onClose={closeModal}
-        title={selectedExperience ? ((selectedExperience as any).project ? `${(selectedExperience as any).project} (${selectedExperience.company})` : selectedExperience.company) : ''}
+        title={selectedExperience ? (selectedExperience.project ? `${selectedExperience.project} (${selectedExperience.company})` : selectedExperience.company) : ''}
       >
         {selectedExperience && (
           <div className="space-y-6 text-[var(--color-text-muted)] font-body pb-4">
@@ -270,27 +310,27 @@ export function Timeline() {
             {selectedExperience.type === 'internship' && (
               <>
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  {(selectedExperience as any).achievement && (
+                  {selectedExperience.achievement && (
                     <span className="px-3 py-1 bg-yellow-500/10 text-yellow-500 border border-yellow-500/20 rounded-full text-xs font-bold">
-                      {(selectedExperience as any).achievement}
+                      {selectedExperience.achievement}
                     </span>
                   )}
                 </div>
                 <div>
                   <h4 className="text-[var(--color-primary)] font-semibold text-sm uppercase tracking-wider mb-2">Responsibilities</h4>
-                  <p className="text-[var(--color-text-main)]">{(selectedExperience.expanded as any).responsibilities}</p>
+                  <p className="text-[var(--color-text-main)]">{selectedExperience.expanded.responsibilities}</p>
                 </div>
                 <div>
                   <h4 className="text-[var(--color-primary)] font-semibold text-sm uppercase tracking-wider mb-2">Projects Worked On</h4>
-                  <p className="text-[var(--color-text-main)]">{(selectedExperience.expanded as any).projects}</p>
+                  <p className="text-[var(--color-text-main)]">{selectedExperience.expanded.projects}</p>
                 </div>
                 <div>
                   <h4 className="text-[var(--color-primary)] font-semibold text-sm uppercase tracking-wider mb-2">Skills Learned</h4>
-                  <p className="text-[var(--color-text-main)]">{(selectedExperience.expanded as any).skillsLearned}</p>
+                  <p className="text-[var(--color-text-main)]">{selectedExperience.expanded.skillsLearned}</p>
                 </div>
                 <div>
                   <h4 className="text-[var(--color-primary)] font-semibold text-sm uppercase tracking-wider mb-2">Reflection</h4>
-                  <p className="text-[var(--color-text-main)] italic border-l-2 border-[var(--color-primary)] pl-3 py-1">"{(selectedExperience.expanded as any).reflection}"</p>
+                  <p className="text-[var(--color-text-main)] italic border-l-2 border-[var(--color-primary)] pl-3 py-1">"{selectedExperience.expanded.reflection}"</p>
                 </div>
               </>
             )}
@@ -300,25 +340,25 @@ export function Timeline() {
               <>
                 <div>
                   <h4 className="text-[var(--color-primary)] font-semibold text-sm uppercase tracking-wider mb-2">Problem Statement</h4>
-                  <p className="text-[var(--color-text-main)]">{(selectedExperience.expanded as any).problem}</p>
+                  <p className="text-[var(--color-text-main)]">{selectedExperience.expanded.problem}</p>
                 </div>
                 <div>
                   <h4 className="text-[var(--color-primary)] font-semibold text-sm uppercase tracking-wider mb-2">Solution</h4>
-                  <p className="text-[var(--color-text-main)]">{(selectedExperience.expanded as any).solution}</p>
+                  <p className="text-[var(--color-text-main)]">{selectedExperience.expanded.solution}</p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <h4 className="text-[var(--color-primary)] font-semibold text-sm uppercase tracking-wider mb-2">Leadership Role</h4>
-                    <p className="text-[var(--color-text-main)]">{(selectedExperience.expanded as any).leadership}</p>
+                    <p className="text-[var(--color-text-main)]">{selectedExperience.expanded.leadership}</p>
                   </div>
                   <div>
                     <h4 className="text-[var(--color-primary)] font-semibold text-sm uppercase tracking-wider mb-2">Team & Outcome</h4>
-                    <p className="text-[var(--color-text-main)]">{(selectedExperience.expanded as any).team}. {(selectedExperience.expanded as any).outcome}</p>
+                    <p className="text-[var(--color-text-main)]">{selectedExperience.expanded.team}. {selectedExperience.expanded.outcome}</p>
                   </div>
                 </div>
                 <div>
                   <h4 className="text-[var(--color-primary)] font-semibold text-sm uppercase tracking-wider mb-2">Future Scope</h4>
-                  <p className="text-[var(--color-text-main)]">{(selectedExperience.expanded as any).futureScope}</p>
+                  <p className="text-[var(--color-text-main)]">{selectedExperience.expanded.futureScope}</p>
                 </div>
               </>
             )}
@@ -338,8 +378,8 @@ export function Timeline() {
             {/* Documents */}
             <div className="flex flex-wrap gap-3 pt-6 border-t border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)]">
               {(selectedExperience.type === 'internship' || selectedExperience.type === 'hackathon') && (
-                isValidDocLink((selectedExperience.expanded as any).certificate) ? (
-                  <a href={(selectedExperience.expanded as any).certificate} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-[var(--color-primary)] text-[var(--color-background)] rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-[var(--color-primary)]/80 transition-colors">
+                isValidDocLink(selectedExperience.expanded.certificate) ? (
+                  <a href={selectedExperience.expanded.certificate} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-[var(--color-primary)] text-[var(--color-background)] rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-[var(--color-primary)]/80 transition-colors">
                     <Award className="w-4 h-4" /> View Certificate
                   </a>
                 ) : (
@@ -349,8 +389,8 @@ export function Timeline() {
                 )
               )}
               {selectedExperience.type === 'internship' && (
-                isValidDocLink((selectedExperience.expanded as any).offerLetter) ? (
-                  <a href={(selectedExperience.expanded as any).offerLetter} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-transparent border border-[var(--color-text-main)]/20 text-[var(--color-text-main)] rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-[var(--color-text-main)]/5 transition-colors">
+                isValidDocLink(selectedExperience.expanded.offerLetter) ? (
+                  <a href={selectedExperience.expanded.offerLetter} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-transparent border border-[var(--color-text-main)]/20 text-[var(--color-text-main)] rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-[var(--color-text-main)]/5 transition-colors">
                     <FileText className="w-4 h-4" /> View Offer Letter
                   </a>
                 ) : (

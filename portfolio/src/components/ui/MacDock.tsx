@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, type MotionValue } from 'framer-motion';
 import { Home, Briefcase, History, FolderOpen, Mail, Command } from 'lucide-react';
 
 interface MacDockProps {
@@ -17,9 +17,9 @@ export function MacDock({ onOpenCommandPalette }: MacDockProps) {
   }, []);
 
   const scrollToSection = (id: string) => {
-    const lenis = (window as any).__lenis;
+    const lenis = window.__lenis;
     if (lenis) {
-      lenis.scrollTo(`#${id}`, { duration: 1.2, easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+      lenis.scrollTo(`#${id}`, { duration: 1.0, easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
     } else {
       document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
     }
@@ -82,7 +82,7 @@ export function MacDock({ onOpenCommandPalette }: MacDockProps) {
   );
 }
 
-function DockIcon({ mouseX, item, onNavigate }: { mouseX: any; item: { icon: React.ElementType; label: string; sectionId: string }; onNavigate: (id: string) => void }) {
+function DockIcon({ mouseX, item, onNavigate }: { mouseX: MotionValue<number>; item: { icon: React.ElementType; label: string; sectionId: string }; onNavigate: (id: string) => void }) {
   const ref = React.useRef<HTMLButtonElement>(null);
   const [showTooltip, setShowTooltip] = useState(false);
 

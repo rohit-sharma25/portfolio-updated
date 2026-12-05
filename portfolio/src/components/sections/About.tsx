@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HeroIdCard } from './HeroIdCard';
 import { CreditCard, X } from 'lucide-react';
@@ -8,7 +8,6 @@ import { useGSAP } from '@gsap/react';
 
 export function About() {
   const [isBadgeOpen, setIsBadgeOpen] = useState(false);
-  const badgeContainerRef = useRef<HTMLDivElement>(null);
 
   // Heading animation
   const headingRef = useRefGsap<HTMLDivElement>(null);
@@ -136,10 +135,9 @@ export function About() {
 
                   {/* Badge */}
                   <div
-                    ref={badgeContainerRef}
                     className="relative w-full h-[360px] sm:h-[480px] md:h-[580px]"
                   >
-                    <HeroIdCard containerRef={badgeContainerRef} />
+                    <HeroIdCard />
                   </div>
                 </motion.div>
               ) : (

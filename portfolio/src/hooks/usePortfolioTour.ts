@@ -90,9 +90,9 @@ export function usePortfolioTour() {
   const scrollToStep = useCallback((index: number) => {
     const step = TOUR_STEPS[index];
     if (step) {
-      const element = document.querySelector(step.targetSelector);
+      const element = document.querySelector<HTMLElement>(step.targetSelector);
       if (element) {
-        const lenis = (window as any).__lenis;
+        const lenis = window.__lenis;
         if (lenis) {
           lenis.scrollTo(element, {
             duration: 1.4,

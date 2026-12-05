@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, Command, CornerDownLeft, Cpu, Sparkles } from 'lucide-react';
 import { aiEngine } from '../../../lib/ai/responseEngine';
-import type { AIResponse, ContextAction } from '../../../lib/ai/responseEngine';
+import type { ContextAction } from '../../../lib/ai/responseEngine';
 import { personality } from '../../../lib/ai/personality';
 
 interface ChatInterfaceProps {
@@ -32,7 +32,10 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const messageIdRef = useRef(0);
   const [userScrolledUp, setUserScrolledUp] = useState(false);
+
+  const nextMessageId = () => `message-${++messageIdRef.current}`;
 
   // Stop Lenis (global smooth scroll) from hijacking wheel events inside the chat modal.
   const stopScrollPropagation = useCallback((e: WheelEvent) => {
@@ -106,7 +109,7 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
     const text = overrideText ?? input;
     if (!text.trim()) return;
 
-    const userMessage: Message = { id: Date.now().toString(), sender: 'user', text };
+    const userMessage: Message = { id: nextMessageId(), sender: 'user', text };
     setMessages(prev => [...prev, userMessage]);
     setInput('');
     setIsTyping(true);
@@ -115,16 +118,17 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
       const response = await aiEngine.getResponse(text, currentContext || undefined);
 
       const aiMessage: Message = {
-        id: (Date.now() + 1).toString(),
+        id: nextMessageId(),
         sender: 'ai',
         text: response.text,
         actions: response.actions
       };
 
       setMessages(prev => [...prev, aiMessage]);
-    } catch (err) {
+    } catch (error) {
+      console.error('AI companion failed to respond', error);
       setMessages(prev => [...prev, {
-        id: (Date.now() + 1).toString(),
+        id: nextMessageId(),
         sender: 'ai',
         text: "Sorry, I encountered an error. Please try again."
       }]);
@@ -136,9 +140,14 @@ export function ChatInterface({ isOpen, onClose, currentContext }: ChatInterface
   const handleActionClick = (action: ContextAction) => {
     if (action.url) {
       if (action.url.startsWith('#')) {
-        const el = document.querySelector(action.url);
+        const el = document.querySelector<HTMLElement>(action.url);
         if (el) {
-          el.scrollIntoView({ behavior: 'smooth' });
+          const lenis = window.__lenis;
+          if (lenis) {
+            lenis.scrollTo(el, { duration: 1.2 });
+          } else {
+            el.scrollIntoView({ behavior: 'smooth' });
+          }
           onClose();
         }
       } else {

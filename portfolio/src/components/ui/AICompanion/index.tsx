@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Drone } from './Drone';
 import { ContextualBubble } from './ContextualBubble';
 import { ChatInterface } from './ChatInterface';
@@ -15,23 +15,23 @@ export function AICompanion() {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isDroneHovered, setIsDroneHovered] = useState(false);
   
-  const [bubbleMessage, setBubbleMessage] = useState('');
-  const [bubbleActions] = useState<ContextAction[]>([]);
-  const [isBubbleVisible, setIsBubbleVisible] = useState(false);
-
-  // Handle Tour Mode Bubble Updates
-  useEffect(() => {
-    if (tour.isActive) {
-      setBubbleMessage(tour.currentStep.message);
-      setIsBubbleVisible(true);
-    }
-  }, [tour.isActive, tour.currentStep]);
+  const [dismissedStepIndex, setDismissedStepIndex] = useState<number | null>(null);
+  const bubbleActions: ContextAction[] = [];
+  const isBubbleVisible = tour.isActive && dismissedStepIndex !== tour.currentStepIndex;
+  const bubbleMessage = tour.currentStep.message;
 
   const handleActionClick = (action: ContextAction) => {
     if (action.url) {
       if (action.url.startsWith('#')) {
-        const el = document.querySelector(action.url);
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
+        const el = document.querySelector<HTMLElement>(action.url);
+        if (el) {
+          const lenis = window.__lenis;
+          if (lenis) {
+            lenis.scrollTo(el, { duration: 1.2 });
+          } else {
+            el.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
       } else {
         window.open(action.url, '_blank');
       }
@@ -49,7 +49,7 @@ export function AICompanion() {
           isVisible={isBubbleVisible} 
           message={bubbleMessage}
           actions={bubbleActions}
-          onClose={() => setIsBubbleVisible(false)}
+          onClose={() => setDismissedStepIndex(tour.currentStepIndex)}
           onActionClick={handleActionClick}
         />
 

@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { BASE_URL, DEFAULT_OG_IMAGE, DEFAULT_TITLE } from './seoData';
 
 interface SEOProps {
   title?: string;
@@ -10,11 +11,8 @@ interface SEOProps {
   jsonLd?: Record<string, unknown>;
 }
 
-const BASE_URL = 'https://rohit-sharma.dev';
-const DEFAULT_TITLE = 'Rohit Sharma — Computer Science Student | AI & Technology';
 const DEFAULT_DESCRIPTION =
   'Computer Science student building AI-powered products and real-world software. Exploring intelligent systems, full-stack development, and freelance work at ASTRA.';
-const DEFAULT_OG_IMAGE = `${BASE_URL}/og-image.svg`;
 
 export function SEO({
   title,
@@ -60,32 +58,4 @@ export function SEO({
       )}
     </Helmet>
   );
-}
-
-/** Structured data for the Person/Profile page */
-export function personStructuredData() {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: 'Rohit Sharma',
-    givenName: 'Rohit',
-    familyName: 'Sharma',
-    jobTitle: 'Computer Science Student',
-    description: DEFAULT_DESCRIPTION,
-    url: BASE_URL,
-    sameAs: [
-      'https://github.com/rohit-sharma25',
-      'https://www.linkedin.com/in/rohit-sharma225/',
-      'https://www.instagram.com/rohiittt.s/',
-    ],
-    email: 'rohit.sharma.rnks@gmail.com',
-    knowsAbout: [
-      'Artificial Intelligence',
-      'Machine Learning',
-      'Software Development',
-      'Full Stack Development',
-      'Python',
-      'React',
-    ],
-  };
 }

@@ -39,13 +39,6 @@ const SKILLS: SkillItem[] = [
   { name: 'Streamlit', category: 'Deployments' },
 ];
 
-const CATEGORY_SOLID: Record<Category, string> = {
-  'Programming': 'var(--skill-programming-solid)',
-  'Web Dev': 'var(--skill-webdev-solid)',
-  'Tools': 'var(--skill-tools-solid)',
-  'Deployments': 'var(--skill-deploy-solid)'
-};
-
 function hexToRgba(hex: string, alpha: number): string {
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);

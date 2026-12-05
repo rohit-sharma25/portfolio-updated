@@ -4,7 +4,8 @@ import Lenis from '@studio-freight/lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-import { SEO, personStructuredData } from './components/SEO';
+import { SEO } from './components/SEO';
+import { personStructuredData } from './components/seoData';
 
 // UI Components — critical path
 import { ParallaxSection } from './components/ui/ParallaxSection';
@@ -63,29 +64,114 @@ function App() {
   }, [theme]);
 
   useEffect(() => {
+    // Damped (lerp) scrolling: each wheel tick eases toward a target instead of
+    // restarting a timed 1.2s animation, which keeps fast scrolls responsive.
+    // Programmatic scrolls still pass their own `duration` via lenis.scrollTo().
     const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.08,
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 2,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.5,
     });
     lenisRef.current = lenis;
-    (window as any).__lenis = lenis;
+    window.__lenis = lenis;
 
-    // Connect Lenis to GSAP's ticker as the single update loop
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((time) => {
+    // Connect Lenis to GSAP's ticker as the single update loop.
+    const raf = (time: number) => {
       lenis.raf(time * 1000); // Lenis expects milliseconds
-    });
-    gsap.ticker.lagSmoothing(0);
+    };
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(raf);
+    // Restore GSAP lag smoothing (500ms max lag, 33ms target frame interval)
+    // so momentary rendering spikes don't cause sudden hard animation jumps
+    gsap.ticker.lagSmoothing(500, 33);
+
+    // Route in-page anchors (#home, #contact, skip-link…) through Lenis so they
+    // glide instead of triggering the browser's instant jump.
+    const resolveHash = (hash: string | null) => {
+      if (!hash || hash === '#') return null;
+      try {
+        return document.querySelector<HTMLElement>(hash);
+      } catch {
+        return null; // not a valid selector
+      }
+    };
+
+    const scrollToHash = (target: HTMLElement) => {
+      lenis.scrollTo(target, {
+        duration: 1.0,
+        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      });
+      // Move focus without re-triggering a scroll (skip-link accessibility)
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    };
+
+    const handleAnchorClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as Element | null)?.closest?.('a[href^="#"]');
+      const hash = anchor?.getAttribute('href') ?? null;
+      const target = resolveHash(hash);
+      if (!target || !hash) return;
+      event.preventDefault();
+      // Keep deep links and back/forward working now that the native jump is prevented
+      if (window.location.hash !== hash) window.history.pushState(null, '', hash);
+      scrollToHash(target);
+    };
+
+    const handleHashChange = () => {
+      const target = resolveHash(window.location.hash);
+      if (target) scrollToHash(target);
+    };
+
+    document.addEventListener('click', handleAnchorClick);
+    window.addEventListener('hashchange', handleHashChange);
 
     return () => {
+      document.removeEventListener('click', handleAnchorClick);
+      window.removeEventListener('hashchange', handleHashChange);
       lenis.destroy();
-      (window as any).__lenis = undefined;
-      gsap.ticker.remove((time) => lenis.raf(time * 1000));
+      window.__lenis = undefined;
+      gsap.ticker.remove(raf);
+    };
+  }, []);
+
+  // Lazy sections, swapped web fonts and decoding images all change page height
+  // WITHOUT firing a window resize — so ScrollTrigger's cached trigger positions
+  // (SectionHeading, About) go stale and reveals fire at the wrong scroll offset.
+  // Recompute them whenever the document actually changes size.
+  useEffect(() => {
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+    let disposed = false;
+    let lastHeight = -1;
+
+    const scheduleRefresh = () => {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        if (!disposed) ScrollTrigger.refresh();
+      }, 200);
+    };
+
+    // Only react to real size changes (and converge if a refresh itself nudges layout)
+    const observer = new ResizeObserver((entries) => {
+      const height = entries[0]?.contentRect.height ?? 0;
+      if (height === lastHeight) return;
+      lastHeight = height;
+      scheduleRefresh();
+    });
+    observer.observe(document.body);
+
+    // Web fonts reflow headings after first paint, also without a resize event
+    document.fonts?.ready.then(() => {
+      if (!disposed) scheduleRefresh();
+    });
+
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      clearTimeout(refreshTimer);
     };
   }, []);
 

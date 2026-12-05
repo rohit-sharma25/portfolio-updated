@@ -9,6 +9,21 @@ export default defineConfig({
     react()
   ],
   build: {
-    target: 'es2019'
-  }
+    target: 'es2019',
+    cssCodeSplit: true,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('framer-motion') || id.includes('gsap') || id.includes('lenis')) {
+              return 'vendor-animation';
+            }
+            if (id.includes('lucide-react')) {
+              return 'vendor-ui';
+            }
+          }
+        },
+      },
+    },
+  },
 })

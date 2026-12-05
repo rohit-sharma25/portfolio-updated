@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 
 interface JourneyModalProps {
@@ -11,14 +11,9 @@ interface JourneyModalProps {
 }
 
 export function JourneyModal({ isOpen, onClose, title, children }: JourneyModalProps) {
-  const [mounted, setMounted] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -57,8 +52,6 @@ export function JourneyModal({ isOpen, onClose, title, children }: JourneyModalP
   // Use the title as a key so that when a different project is selected,
   // the modal content fully remounts — preventing stale data flash.
   const modalKey = title || 'modal';
-
-  if (!mounted) return null;
 
   return createPortal(
     <AnimatePresence mode="wait">

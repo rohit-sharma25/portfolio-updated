@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { SectionHeading } from '../ui/SectionHeading';
-import { BookOpen, GraduationCap, ExternalLink } from 'lucide-react';
+import { BookOpen, GraduationCap } from 'lucide-react';
 
 interface ReadingItem {
   title: string;
