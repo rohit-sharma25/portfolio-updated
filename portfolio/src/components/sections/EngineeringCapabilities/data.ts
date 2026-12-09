@@ -1,5 +1,79 @@
 export type ProficiencyStatus = 'Production Ready' | 'Building' | 'Exploring';
 
+export interface CapabilityPanel {
+  id: string;
+  number: string;
+  shortLabel: string;
+  title: string;
+  description: string;
+  technologies: string[];
+  projects: string[];
+}
+
+export const CAPABILITY_PANELS: CapabilityPanel[] = [
+  {
+    id: 'ai-engineering',
+    number: '01',
+    shortLabel: 'AI',
+    title: 'AI Engineering',
+    description:
+      'Architecting intelligent context retrieval systems, multi-agent workflows, and domain-adapted LLM applications.',
+    technologies: ['LLMs', 'Generative AI', 'RAG', 'AI Agents', 'Prompt Engineering'],
+    projects: ['MediAI OS', 'SAHAYAK', 'EDITH', 'Lumina AI'],
+  },
+  {
+    id: 'full-stack-development',
+    number: '02',
+    shortLabel: 'DEV',
+    title: 'Full-Stack Development',
+    description:
+      'Building high-performance, real-time web platforms with clean component architecture, scalable APIs, and database integration.',
+    technologies: ['React', 'Node.js', 'FastAPI', 'REST APIs', 'Database Integration'],
+    projects: ['AutoFixNow', 'Expensifer', 'TCP10', 'Portfolio'],
+  },
+  {
+    id: 'intelligent-systems',
+    number: '03',
+    shortLabel: 'SYS',
+    title: 'Intelligent Systems',
+    description:
+      'Engineering end-to-end machine learning pipelines, computer vision workflows, and automated decision systems.',
+    technologies: ['Machine Learning', 'Automation', 'System Integration', 'AI Pipelines'],
+    projects: ['FaceInsight', 'Emotion Analyzer', 'AI Resume Screening', 'Interactive Learning'],
+  },
+  {
+    id: 'cybersecurity',
+    number: '04',
+    shortLabel: 'CYBER',
+    title: 'Cybersecurity',
+    description:
+      'Applying security-first principles across web applications, APIs, authentication flows, and AI system boundaries.',
+    technologies: [
+      'Application Security',
+      'Model Security',
+      'API Security',
+      'Cloud Security',
+      'Authentication & Authorization',
+    ],
+    projects: [
+      'IIT Jodhpur CTF',
+      'Cybersecurity Analyst (Forage)',
+      'AutoFixNow (Auth & RBAC)',
+      'MediAI OS (Encrypted Context)',
+    ],
+  },
+  {
+    id: 'creative-development',
+    number: '05',
+    shortLabel: 'CREATE',
+    title: 'Creative Development',
+    description:
+      'Crafting editorial user interfaces, fluid motion systems, and interactive 3D-inspired web experiences.',
+    technologies: ['UI/UX Engineering', 'Interactive Interfaces', '3D Web Experiences', 'Motion Design'],
+    projects: ['Doom 3D Experience', 'Portfolio', 'Nike Air Jordan UI', 'Prime Website Design'],
+  },
+];
+
 export interface Technology {
   name: string;
   status: ProficiencyStatus;
