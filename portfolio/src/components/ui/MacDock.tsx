@@ -26,11 +26,11 @@ export function MacDock({ onOpenCommandPalette }: MacDockProps) {
   };
 
   const navItems = [
-    { icon: Home, label: 'Home', sectionId: 'home' },
-    { icon: Briefcase, label: 'About', sectionId: 'about' },
-    { icon: FolderOpen, label: 'Projects', sectionId: 'projects' },
-    { icon: History, label: 'Experience', sectionId: 'timeline' },
-    { icon: Mail, label: 'Contact', sectionId: 'contact' },
+    { icon: Home, label: 'Index', sectionId: 'home' },
+    { icon: Briefcase, label: 'Identity', sectionId: 'about' },
+    { icon: FolderOpen, label: 'Creations', sectionId: 'projects' },
+    { icon: History, label: 'Journey', sectionId: 'timeline' },
+    { icon: Mail, label: 'Connect', sectionId: 'contact' },
   ];
 
   return (
@@ -66,11 +66,11 @@ export function MacDock({ onOpenCommandPalette }: MacDockProps) {
               whileTap={{ scale: 0.95 }}
               onClick={onOpenCommandPalette}
               className="hidden sm:flex relative items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--color-text-main)_6%,transparent)] border border-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] text-[color-mix(in_srgb,var(--color-text-main)_60%,transparent)] hover:text-[var(--color-text-main)] hover:bg-[color-mix(in_srgb,var(--color-text-main)_10%,transparent)] transition-colors group"
-              style={{ width: 44, height: 44 }}
+              style={{ width: 48, height: 48 }}
               title="Command Palette (⌘K)"
             >
-              <Command className="w-[46%] h-[46%]" />
-              <span className="absolute -top-10 left-1/2 -translate-x-1/2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity border pointer-events-none"
+              <Command className="w-[50%] h-[50%]" />
+              <span className="absolute -top-10 left-1/2 -translate-x-1/2 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity border pointer-events-none"
                 style={{ background: 'color-mix(in srgb, var(--color-surface) 95%, transparent)', borderColor: 'color-mix(in srgb, var(--color-text-main) 10%, transparent)' }}>
                 ⌘K
               </span>
@@ -91,7 +91,7 @@ function DockIcon({ mouseX, item, onNavigate }: { mouseX: MotionValue<number>; i
     return val - bounds.x - bounds.width / 2;
   });
 
-  const sizeSync = useTransform(distance, [-100, 0, 100], [36, 56, 36]);
+  const sizeSync = useTransform(distance, [-100, 0, 100], [40, 62, 40]);
   const size = useSpring(sizeSync, { mass: 0.1, stiffness: 180, damping: 14 });
 
   const handleClick = () => {
@@ -122,11 +122,11 @@ function DockIcon({ mouseX, item, onNavigate }: { mouseX: MotionValue<number>; i
       whileTap={{ scale: 0.9 }}
       transition={{ type: 'spring', stiffness: 400, damping: 18 }}
     >
-      <item.icon className="w-[46%] h-[46%] opacity-80 group-hover:opacity-100 transition-opacity" />
+      <item.icon className="w-[50%] h-[50%] opacity-80 group-hover:opacity-100 transition-opacity" />
       
       {/* Desktop hover tooltip */}
       <span
-        className="absolute -top-10 left-1/2 -translate-x-1/2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border max-sm:hidden"
+        className="absolute -top-10 left-1/2 -translate-x-1/2 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border max-sm:hidden"
         style={{ background: 'color-mix(in srgb, var(--color-surface) 95%, transparent)', borderColor: 'color-mix(in srgb, var(--color-text-main) 10%, transparent)' }}
       >
         {item.label}
@@ -134,7 +134,7 @@ function DockIcon({ mouseX, item, onNavigate }: { mouseX: MotionValue<number>; i
 
       {/* Mobile tap tooltip */}
       <span
-        className={`absolute -top-10 left-1/2 -translate-x-1/2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap transition-opacity duration-200 pointer-events-none border sm:hidden ${
+        className={`absolute -top-10 left-1/2 -translate-x-1/2 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-opacity duration-200 pointer-events-none border sm:hidden ${
           showTooltip ? 'opacity-100' : 'opacity-0'
         }`}
         style={{ background: 'color-mix(in srgb, var(--color-surface) 95%, transparent)', borderColor: 'color-mix(in srgb, var(--color-text-main) 10%, transparent)' }}
@@ -143,7 +143,7 @@ function DockIcon({ mouseX, item, onNavigate }: { mouseX: MotionValue<number>; i
       </span>
 
       {/* Mobile persistent label below icon */}
-      <span className="sm:hidden text-[8px] font-medium text-[color-mix(in_srgb,var(--color-text-main)_50%,transparent)] leading-none mt-0.5 pointer-events-none">
+      <span className="sm:hidden text-[9px] font-medium text-[color-mix(in_srgb,var(--color-text-main)_60%,transparent)] leading-none mt-0.5 pointer-events-none">
         {item.label}
       </span>
     </motion.button>
