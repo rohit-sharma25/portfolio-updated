@@ -49,6 +49,7 @@ export const CAPABILITY_PANELS: CapabilityPanel[] = [
     description:
       'Applying security-first principles across web applications, APIs, authentication flows, and AI system boundaries.',
     technologies: [
+      'Linux',
       'Application Security',
       'Model Security',
       'API Security',
